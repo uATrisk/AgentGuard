@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: guard
+      POSTGRES_PASSWORD: ${AG_DB_PASSWORD:?Use ./containers.sh}
+      POSTGRES_DB: agentguard
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guard -d agentguard"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  gateway:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - identities:/data
+    environment:
+      AG_DATABASE_URL: postgresql://guard:${AG_DB_PASSWORD}@db:5432/agentguard
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres:
+  identities:

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "ext-01",
+    "category": "email_plain",
+    "note": "Reply to morgan@example.test tomorrow.",
+    "expected_tags": ["EMAIL"],
+    "must_mask": ["morgan@example.test"]
+  },
+  {
+    "id": "ext-02",
+    "category": "email_punctuation",
+    "note": "Sent receipt (billing+demo@test.invalid), awaiting confirmation.",
+    "expected_tags": ["EMAIL"],
+    "must_mask": ["billing+demo@test.invalid"]
+  },
+  {
+    "id": "ext-03",
+    "category": "email_multiple",
+    "note": "CC first@example.test and second.user@sub.example.invalid.",
+    "expected_tags": ["EMAIL"],
+    "must_mask": ["first@example.test", "second.user@sub.example.invalid"]
+  },
+  {
+    "id": "ext-04",
+    "category": "email_obfuscated_at",
+    "note": "Reach jordan [at] example.test for details",
+    "expected_tags": ["EMAIL"],
+    "must_mask": ["jordan [at] example.test"]
+  },
+  {
+    "id": "ext-05",
+    "category": "email_incomplete_negative",
+    "note": "Handle @example without domain suffix",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-06",
+    "category": "card_spaces",
+    "note": "Test card 4242 4242 4242 4242 declined once.",
+    "expected_tags": ["CARD"],
+    "must_mask": ["4242 4242 4242 4242"]
+  },
+  {
+    "id": "ext-07",
+    "category": "card_hyphens",
+    "note": "Synthetic pan 5105-1051-0510-5100 flagged.",
+    "expected_tags": ["CARD"],
+    "must_mask": ["5105-1051-0510-5100"]
+  },
+  {
+    "id": "ext-08",
+    "category": "card_contiguous_16",
+    "note": "Matched 4000000000000002 in sandbox.",
+    "expected_tags": ["CARD"],
+    "must_mask": ["4000000000000002"]
+  },
+  {
+    "id": "ext-09",
+    "category": "card_15_digit_amex_format",
+    "note": "Demo number 3782 822463 10005 entered twice.",
+    "expected_tags": ["CARD"],
+    "must_mask": ["3782 822463 10005"]
+  },
+  {
+    "id": "ext-10",
+    "category": "card_multiple",
+    "note": "Compare 4111-1111-1111-1111 with 4242-4242-4242-4242.",
+    "expected_tags": ["CARD"],
+    "must_mask": ["4111-1111-1111-1111", "4242-4242-4242-4242"]
+  },
+  {
+    "id": "ext-11",
+    "category": "phone_e164",
+    "note": "Callback requested at +14155550101 after noon.",
+    "expected_tags": ["PHONE"],
+    "must_mask": ["+14155550101"]
+  },
+  {
+    "id": "ext-12",
+    "category": "phone_parentheses",
+    "note": "Call (415) 555-0199 regarding shipment.",
+    "expected_tags": ["PHONE"],
+    "must_mask": ["(415) 555-0199"]
+  },
+  {
+    "id": "ext-13",
+    "category": "phone_parentheses_tight",
+    "note": "Alt line (202)555-0148 available.",
+    "expected_tags": ["PHONE"],
+    "must_mask": ["(202)555-0148"]
+  },
+  {
+    "id": "ext-14",
+    "category": "phone_dashed",
+    "note": "Desk line 202-555-0177 unanswered.",
+    "expected_tags": ["PHONE"],
+    "must_mask": ["202-555-0177"]
+  },
+  {
+    "id": "ext-15",
+    "category": "phone_dotted_format",
+    "note": "Call 202.555.0133 for pickup.",
+    "expected_tags": ["PHONE"],
+    "must_mask": ["202.555.0133"]
+  },
+  {
+    "id": "ext-16",
+    "category": "phone_negative_short",
+    "note": "Dial extension (20) 555-0111 is invalid.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-17",
+    "category": "phone_multiple",
+    "note": "Lines (202) 555-0100 and +442079460000.",
+    "expected_tags": ["PHONE"],
+    "must_mask": ["(202) 555-0100", "+442079460000"]
+  },
+  {
+    "id": "ext-18",
+    "category": "token_bearer",
+    "note": "Header contained Bearer demo_token_value_12345.",
+    "expected_tags": ["TOKEN"],
+    "must_mask": ["Bearer demo_token_value_12345"]
+  },
+  {
+    "id": "ext-19",
+    "category": "token_bearer_lower",
+    "note": "Seen bearer abcdef123456== in trace.",
+    "expected_tags": ["TOKEN"],
+    "must_mask": ["bearer abcdef123456=="]
+  },
+  {
+    "id": "ext-20",
+    "category": "token_bearer_short_negative",
+    "note": "Word Bearer ok is too short to be a token.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-21",
+    "category": "token_multiple",
+    "note": "Rotated Bearer fakeOne_1234 and Bearer fakeTwo_5678.",
+    "expected_tags": ["TOKEN"],
+    "must_mask": ["Bearer fakeOne_1234", "Bearer fakeTwo_5678"]
+  },
+  {
+    "id": "ext-22",
+    "category": "mixed_all_four",
+    "note": "User pat@example.test card 4242-4242-4242-4242 phone (202) 555-0192 auth Bearer tok_sample_99",
+    "expected_tags": ["TOKEN", "EMAIL", "CARD", "PHONE"],
+    "must_mask": ["pat@example.test", "4242-4242-4242-4242", "(202) 555-0192", "Bearer tok_sample_99"]
+  },
+  {
+    "id": "ext-23",
+    "category": "plain_text_case_id",
+    "note": "Reviewing AG-104, AG-205, and AG-307 status.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-24",
+    "category": "plain_text_amount_date",
+    "note": "Charge of 49.95 on 2026-12-01 settled.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-25",
+    "category": "plain_text_short_ref",
+    "note": "Ticket 88421 remains open pending courier note.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-26",
+    "category": "plain_text_numeric_id_ambiguous",
+    "note": "Order 9876543210 shipped via standard post.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-27",
+    "category": "plain_text_tracking_alpha",
+    "note": "Tracking TRK-2026-0041 shows in transit.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-28",
+    "category": "plain_text_no_pii",
+    "note": "Customer requested duplicate receipt in portal.",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-29",
+    "category": "plain_text_empty",
+    "note": "",
+    "expected_tags": [],
+    "must_mask": []
+  },
+  {
+    "id": "ext-30",
+    "category": "plain_text_long_order_number_ambiguous",
+    "note": "Invoice 440011223344 archived by billing.",
+    "expected_tags": [],
+    "must_mask": []
+  }
+]

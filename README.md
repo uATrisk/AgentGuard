@@ -1,0 +1,69 @@
+# AgentGuard
+
+A local security gateway for tools used by agents. A synthetic dispute assistant can read a case, preview a masked note or request escalation. Only a separate reviewer credential can approve an escalation. A PostgreSQL transaction ties the decision to its audit event.
+
+![Reviewer workspace with three synthetic requests](docs/queue.png)
+
+[Sign-in](docs/login.png) · [Case index](docs/empty.png) · [Duplicate charge](docs/duplicate.png) · [Delivery dispute](docs/delivery.png) · [Operator](docs/operator.png) · [Resolved case](docs/overview.png) · [Approvals](docs/approvals.png) · [Mobile](docs/mobile.png)
+
+### Run on a Mac
+
+Install uv, Node 24 with npm and PostgreSQL 16 command-line tools on PATH. The project uses a private database cluster in this directory, so a system PostgreSQL service is unnecessary. Use a short folder path for the Unix socket. Run as a regular user.
+
+```sh
+./demo.sh
+```
+
+Open [the console](http://127.0.0.1:8765). Run the following in a second terminal from this folder. On macOS, the command copies the operator key to your clipboard. Paste it into Access key. Keep all keys private.
+
+```sh
+./key.sh nova
+```
+
+1. Choose a dispute in the case index or the mobile case picker. Select **Redact note** and run the sample. Notice the synthetic-only warning and look for `[EMAIL]` and `[CARD]`.
+2. Select **Escalate case** on an open case. Observe the pending request.
+3. Sign out. Run `./key.sh rhea`, sign in, open **Approvals**, click **Approve** and confirm inside the dialog. The case changes state. Open **Audit trail**, select the approved event row and select **Filter exact reference** to link both events.
+4. Sign in with `./key.sh atlas`. Attempt an escalation and observe the denial.
+
+Use synthetic data only. State survives restarts and there is no hidden reset endpoint. For repeatable runs against fresh temporary schemas, use `./verify.sh` or `browser_check.py`. Ctrl+C stops the API. Run `pg_ctl -D "$PWD/.local/pg" -m fast -w stop` to stop the private database. Run `./demo.sh build` after UI changes, with the previous API stopped.
+
+### Verify
+
+Run the full isolated verification script (setup, lint, pytest, web build, strict typecheck, Playwright, isolated MCP stdio, isolated scripted CLI, and both redaction evaluations):
+
+```sh
+./verify.sh
+```
+
+To run individual checks against the running local demo on `http://127.0.0.1:8765`:
+
+```sh
+source .venv/bin/activate
+pytest -q
+AG_BROWSER=chrome python browser_check.py
+python mcp_smoke.py
+python agent.py --execute
+python evaluate.py
+```
+
+If Chrome is unavailable, run `playwright install chromium` and set `AG_BROWSER=""`. The MCP check starts a stdio server, discovers three tools and verifies a permitted read and a denied escalation. `AG_URL` may be used to point `bridge.py`, `mcp_smoke.py` and `agent.py` at another explicit `http://127.0.0.1:<port>` or `http://localhost:<port>` origin; non-loopback destinations are rejected.
+
+The default CLI uses a scripted read. With an existing local Ollama model supporting structured output, use `python agent.py --model MODEL --task "Read AG-205"`. Add `--execute` to forward the validated proposal to the local gateway. Use a synthetic prompt. The HTTP adapter and MCP server are separate clients.
+
+### Documentation
+
+- [90-second demo script](docs/demo.md)
+- [Threat model](docs/threat-model.md)
+- [Evaluation report](docs/evaluation.md)
+- [Architecture notes & walkthrough](docs/interview.md)
+- [Verification ledger](docs/verification.md)
+
+### Visual assets
+
+The sign-in page features [Soham Banerjee’s photograph of a misty forest](https://unsplash.com/photos/y-kS36V97xY), used under the [Unsplash License](https://unsplash.com/license). The case index uses three original alpine illustrations, with one landscape per synthetic dispute. The images and both typefaces, Hanken Grotesk and Source Serif 4, are bundled locally.
+
+Choose **All cases** or the open case under Activity. **Full audit** carries your selection into the audit trail. The overview groups consecutive escalation requests from the same actor for distinct cases within a minute. Each linked case opens its own event. The audit trail lists every visible event separately, with timestamps to the second.
+
+### Scope
+
+This is a local demonstration with shared fictional cases. The user running the project controls all three credentials. It does not isolate untrusted code on the host, process payments, prove compliance or detect every sensitive string.

@@ -1,0 +1,16 @@
+*
+!runtime.py
+!gateway.py
+!policy.py
+!schema.sql
+!pyproject.toml
+!uv.lock
+!web
+web/*
+!web/package*.json
+!web/*.mjs
+!web/tsconfig.json
+!web/app
+!web/app/**
+!web/public
+!web/public/**
