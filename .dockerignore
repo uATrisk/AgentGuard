@@ -1,6 +1,7 @@
 *
 !runtime.py
 !gateway.py
+!audit.py
 !policy.py
 !schema.sql
 !pyproject.toml

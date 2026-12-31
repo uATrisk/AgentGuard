@@ -92,6 +92,9 @@ def event(c, actor, call, outcome, reason, rid, start, tags=None, result=None):
 
 
 def expire(c):
+    # Expiring a batch can append events before locking other review rows.
+    # Take the chain lock first on every review path to avoid lock inversion.
+    c.execute("SELECT position FROM audit_head WHERE singleton FOR UPDATE")
     c.execute("""WITH expired AS (UPDATE reviews SET status='expired' WHERE status='pending'
     AND expires<=clock_timestamp() RETURNING *) INSERT INTO events(actor,tool,case_id,outcome,reason,tags,request_id,elapsed_us)
     SELECT 'system','case.escalate',case_id,'expired','timeout','{}',id,0 FROM expired""")
@@ -207,7 +210,8 @@ def console(actor: str = Depends(identity)):
     with db() as c:
         expire(c)
         history = c.execute(
-            "SELECT * FROM events" + condition + " ORDER BY seq DESC LIMIT 100", history_params
+            "SELECT seq,at,actor,tool,case_id,outcome,reason,tags,request_id,elapsed_us FROM events"
+            + condition + " ORDER BY chain_pos DESC LIMIT 100", history_params
         ).fetchall()
         pending = c.execute(
             "SELECT * FROM reviews WHERE status='pending'"

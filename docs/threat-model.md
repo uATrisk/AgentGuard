@@ -39,7 +39,7 @@ flowchart LR
 | **Untrusted model output** | `agent.py` validates Ollama JSON strictly against `Proposal` (`extra="forbid"`, only `case.read` or `case.escalate`, only 3 case IDs). No approval tool or role field is exposed. Gateway re-validates independently. | [agent.py](../agent.py), `test_model_boundary` | No general prompt-injection classifier; a model can still pick the wrong allowed case or tool within scope. |
 | **Sensitive data in logs / responses** | `events` stores only metadata (`actor`, known `tool` or `unknown`, `case_id`, `outcome`, `reason`, `tags`, `request_id`, `elapsed_us`). Raw notes, auth headers, and unrecognized tool names are never written. Validation errors return generic `"Invalid input"`. | [gateway.py](../gateway.py), `test_privacy`, `test_no_raw_note_or_auth_header_in_audit_fields` | Regex masking is heuristic (see [evaluation.md](evaluation.md)); obfuscated formats can slip through `note.preview`. |
 | **Cross-origin credential leak in CLI/MCP** | `runtime.loopback_base()` rejects non-`http`, non-loopback hosts, embedded credentials, paths, queries, fragments, and invalid ports before `bridge.py` or `agent.py` sends any bearer token. | [runtime.py](../runtime.py), [bridge.py](../bridge.py), `test_loopback_base_rejects_unsafe_urls` | Process environment variables remain readable by the same OS user. |
-| **Audit write failure / partial commit** | Review update, escalation insert, and event insert execute in one PostgreSQL transaction; any database error rolls back all three and returns HTTP `503`. | [gateway.py](../gateway.py), `test_rollback` | Audit table is not cryptographically append-only or externally replicated; a DB superuser can modify rows. |
+| **Audit write failure / partial commit** | Review update, escalation insert, and event insert execute in one PostgreSQL transaction; any database error rolls back all three and returns HTTP `503`. | [gateway.py](../gateway.py), `test_rollback` | The hash chain and its head share a database. A privileged writer can rewrite both. |
 | **Local host access** | PostgreSQL listens only on a private Unix socket inside `.local` (`0700`); keys file is `0600`; UI keeps bearer token in JS memory only (`Cache-Control: no-store`, `X-Frame-Options: DENY`). | [demo.sh](../demo.sh), [runtime.py](../runtime.py), [gateway.py](../gateway.py) | Local trust auth relies on directory permissions. Any process running as the same OS user can read `.local/keys.json`. |
 | **Availability / abuse** | FastAPI connects with `connect_timeout=4`; frontend enforces 6s request timeouts and `AbortController` cancellation on refresh; note length is capped at 500 chars. | [gateway.py](../gateway.py), [page.tsx](../web/app/page.tsx), `test_unknown_case_and_long_note_return_422` | No rate limiting, connection pooling, circuit breaker, or HA failover. |
 
@@ -47,6 +47,6 @@ flowchart LR
 
 - No production IAM, OIDC/SAML, key vault, or MFA.
 - No general prompt-injection detection or comprehensive DLP.
-- No immutable or tamper-evident audit storage (WORM / hash chain / SIEM shipping).
+- No immutable external audit storage or independently signed checkpoint.
 - No rate limiting or DDoS protection.
 - No claim of external security audit, penetration test, or regulatory compliance.

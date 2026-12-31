@@ -11,7 +11,7 @@ COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev && useradd --create-home guard && mkdir /data && chown guard /data
-COPY runtime.py policy.py gateway.py schema.sql ./
+COPY runtime.py policy.py gateway.py audit.py schema.sql ./
 COPY --from=ui /ui/out/ web/out/
 ENV PATH="/app/.venv/bin:$PATH" AG_DATA=/data PYTHONDONTWRITEBYTECODE=1
 USER guard
