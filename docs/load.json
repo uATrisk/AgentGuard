@@ -1,0 +1,19 @@
+{
+  "machine": {
+    "os": "macOS-27.3.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "logical_cpus": 8,
+    "python": "3.12.14",
+    "postgres": "16.15 (Homebrew)"
+  },
+  "scenario": "loopback atlas case.read AG-205, one uvicorn process, after health check",
+  "workers": 4,
+  "requests": 100,
+  "elapsed_seconds": 0.24874,
+  "p50_ms": 9.831,
+  "p95_ms": 12.383,
+  "requests_per_second": 402.02,
+  "successful_per_second": 402.02,
+  "errors": 0,
+  "error_types": {}
+}

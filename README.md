@@ -118,3 +118,9 @@ The head lives in the same database. It detects edits and deletions, including t
 `policy.toml` supplies identities, grants, version and the per-user request budget. Unknown fields and unsafe grants fail startup. Missing permissions deny by default. Increment the version for policy changes and restart the gateway. A pending review must match the current version and still be permitted at resolution.
 
 The default budget is 120 authenticated requests per user per 60-second window, including console refreshes. PostgreSQL shares counts across workers. HTTP 429 includes Retry-After in seconds. This does not limit anonymous traffic or replace edge protection.
+
+### Repeatable local load test
+
+After `./demo.sh setup`, run `.venv/bin/python load_test.py --requests 100 --workers 4`. Each invocation creates a private schema and a single local Uvicorn process. The reader makes authenticated case reads with audit writes and quotas enabled. Startup and readiness are excluded. Nearest-rank p50 and p95 cover all HTTP attempts. The report separates completion throughput, successful throughput and errors. HTTP 429 counts as an error and produces a failing exit code. Use fewer requests than the per-user budget to measure the unthrottled path.
+
+See the [recorded run](docs/load.json) on an Apple M3. This is a short loopback sample with no external network or model inference. It does not establish sustained production capacity.
