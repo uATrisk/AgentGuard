@@ -12,6 +12,7 @@ from typing import Literal
 import psycopg
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from psycopg.conninfo import make_conninfo
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -87,6 +88,9 @@ async def public_headers(request: Request, call_next):
     res.headers["Referrer-Policy"] = "no-referrer"
     res.headers["X-Content-Type-Options"] = "nosniff"
     return res
+
+
+app.mount("/assets", StaticFiles(directory=runtime.ROOT / "space/assets"), name="assets")
 
 
 @app.get("/")

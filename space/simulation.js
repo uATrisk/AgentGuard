@@ -58,7 +58,7 @@ function simulation(policy, now = Date.now) {
       if (action === "read") result.status = escalated ? "escalated" : "open";
       if (action === "preview") result.preview = policy.sample;
     }
-    const event = {actor,tool,request_id,outcome,reason,case_id:"AG-205"};
+    const event = {at:new Date(now()).toISOString(),actor,tool,request_id,outcome,reason,case_id:"AG-205"};
     const next = await digest(head,event);
     if (!session || now() >= expires) throw Error("Session expired");
     head = next;

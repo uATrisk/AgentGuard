@@ -58,3 +58,16 @@ def test_cleanup(client, monkeypatch):
             is None
         )
     assert login(client) != headers
+
+
+def test_export_is_static_and_labelled(tmp_path, client):
+    from build_space import build
+
+    out = tmp_path / "static"
+    build(out)
+    html = (out / "index.html").read_text()
+    assert "Browser simulation" in html and "Verify browser chain" in html
+    assert "fetch(" not in (out / "demo.js").read_text()
+    assert client.get("/assets/demo.css").status_code == 200
+    assert client.get("/assets/server.js").status_code == 404
+    assert "Server simulation" in client.get("/").text

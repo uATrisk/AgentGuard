@@ -1,26 +1,93 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AgentGuard · Case lab</title>
-<style>
-*{box-sizing:border-box}body{background:#f4f5ef;color:#163e36;margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:28px 5vw}header,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid #cad5cc;padding-bottom:20px}header strong{font-size:21px;letter-spacing:-.8px}small,time{font:600 12px monospace;letter-spacing:1px}h1{font:normal clamp(35px,5vw,56px)/1.1 Georgia,serif;margin:16px 0}h2{font-size:18px;margin:0 0 12px}p{color:#4b635d;max-width:64ch}section{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:26px 0}article{border:1px solid #cad5cc;background:#fff;border-radius:16px;padding:24px;min-width:0}button{cursor:pointer;border:1px solid #a4bbb3;color:inherit;background:#fff;border-radius:9px;font:600 14px system-ui;padding:12px 14px;margin:4px 2px}button:hover{background:#e2f0e9}button.primary{background:#125447;color:white}button:disabled{opacity:.5;cursor:default}fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;font-size:14px;margin:4px 0}output{display:block;background:#e7f2e9;padding:14px;border-radius:10px;overflow-wrap:anywhere}ol{padding:0;list-style:none}li{padding:12px 0;border-top:1px solid #d9e2dc}li span{display:block;font:12px monospace;color:#536a61;overflow-wrap:anywhere}a{color:inherit}#timer{font-size:14px}@media(max-width:720px){section{grid-template-columns:1fr}article{padding:18px}}
-</style>
-<script defer src="/demo.js"></script>
-</head>
-<body><main>
-<header><strong>AgentGuard</strong><small>SYNTHETIC CASE LAB</small></header>
-<h1>Who can escalate a dispute?</h1>
-<p>Follow a duplicate charge through three roles. Try a blocked request as the reader, then ask for review as the operator. You play the separate reviewer in this simulation.</p>
-<div class="line"><button class="primary" id="start">Start temporary session</button><time id="timer">Private workspace · 10 minutes</time></div>
-<section>
-<article><small>AG-205 / DUPLICATE CHARGE</small><h2>Case actions</h2>
-<fieldset disabled><legend>01 &nbsp; Atlas · Reader</legend><button data-action="read">Read case</button><button data-action="deny">Try escalation</button></fieldset>
-<fieldset disabled><legend>02 &nbsp; Nova · Operator</legend><button data-action="preview">Mask sample note</button><button data-action="request">Request review</button></fieldset>
-<fieldset disabled><legend>03 &nbsp; Rhea · Reviewer</legend><button data-action="reject">Reject</button><button class="primary" data-action="approve">Approve</button></fieldset>
-<output id="result" aria-live="polite">Start a session to try the fixed examples.</output></article>
-<article><div class="line"><h2>Audit trail</h2><button data-action="audit" disabled>Verify chain</button></div>
-<p>Each request and its decision share a reference. Newest events appear first.</p><ol id="events"></ol></article>
-</section>
-<p>Only fictional data is available. Sessions expire automatically. No model or payment service is connected. <a href="https://github.com/uATrisk/AgentGuard">View source</a></p>
-</main></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgentGuard · Duplicate charge simulation</title>
+    <link rel="stylesheet" href="./assets/demo.css" />
+    <script defer src="./demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <span class="brand">AgentGuard</span
+      ><span id="mode">Server simulation</span
+      ><a href="https://github.com/uATrisk/AgentGuard">GitHub</a>
+    </header>
+    <main>
+      <section id="intro">
+        <h1>Who can escalate<br />a dispute?</h1>
+        <p>
+          Try the same request as a reader and an operator. Then decide whether
+          to approve it as the reviewer.
+        </p>
+        <button id="start" class="primary">Start simulation</button>
+        <small id="scope">Fictional case · Temporary server session</small>
+      </section>
+      <section id="desk" hidden>
+        <aside>
+          <nav aria-label="Choose a role">
+            <button data-role="reader">Reader</button>
+            <button data-role="operator">Operator</button>
+            <button data-role="reviewer">Reviewer</button>
+            <button data-role="audit">Audit trail</button>
+          </nav>
+          <time id="timer"></time>
+        </aside>
+        <article>
+          <code>AG-205</code>
+          <h1>Duplicate charge</h1>
+          <section id="reader">
+            <h2>Atlas can read the case.</h2>
+            <p>
+              Try to escalate it. An escalation needs an operator to request it
+              and a separate reviewer to approve it.
+            </p>
+            <button data-action="deny" class="primary">Try escalation</button>
+            <button data-action="read">Read case</button>
+          </section>
+          <section id="operator" hidden>
+            <h2>Nova can request a review.</h2>
+            <p>
+              A request stays pending until a reviewer decides. You can also
+              preview a fictional note with its email address masked.
+            </p>
+            <button data-action="request" class="primary">
+              Request review
+            </button>
+            <button data-action="preview">Mask sample note</button>
+          </section>
+          <section id="reviewer" hidden>
+            <h2>Rhea decides whether to escalate.</h2>
+            <p id="waiting">
+              No pending request. Ask for review as Nova first.
+            </p>
+            <button data-action="approve" class="primary">Approve</button>
+            <button data-action="reject">Reject</button>
+          </section>
+          <section id="audit" hidden>
+            <h2>Audit trail</h2>
+            <p id="chain">Not checked</p>
+            <button class="primary" data-action="audit">Verify chain</button>
+          </section>
+          <button id="next" hidden></button>
+        </article>
+      </section>
+      <output id="result" aria-live="polite"></output>
+      <section id="history" hidden>
+        <h2>Request history</h2>
+        <p id="empty">No activity yet. Choose an action to see its outcome.</p>
+        <ol id="events"></ol>
+      </section>
+    </main>
+    <dialog>
+      <h2 id="question"></h2>
+      <p>
+        Nova requested escalation of AG-205. A separate reviewer must decide.
+      </p>
+      <form method="dialog">
+        <button autofocus value="cancel">Cancel</button
+        ><button class="primary" id="confirm" value="confirm"></button>
+      </form>
+    </dialog>
+  </body>
+</html>
