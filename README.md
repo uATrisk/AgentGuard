@@ -85,3 +85,13 @@ Choose **All cases** or the open case under Activity. **Full audit** carries you
 ### Scope
 
 This is a local demonstration with shared fictional cases. The user running the project controls all three credentials. It does not isolate untrusted code on the host, process payments, prove compliance or detect every sensitive string.
+
+### Local LLM through MCP
+
+Start the native demo and Ollama with a local structured-output model already installed. In a second terminal run
+
+```sh
+.venv/bin/python llm_mcp.py --model MODEL --task "Read case AG-205"
+```
+
+Each invocation executes at most one validated choice as Nova over MCP stdio. It can read, preview a synthetic note, request escalation or decline. An escalation creates a real pending request in the local demo. No approval tool or key is sent to the model. The older agent.py path uses HTTP directly.
