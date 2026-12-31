@@ -52,6 +52,8 @@ def check(page, base, docs_dir=None):
             )
         assert overflow, f"Horizontal page overflow on {label}"
 
+    expect(page.locator(".brand").first).to_have_css("font-family", "Michroma, sans-serif")
+    expect(page.locator(".brand svg")).to_have_count(0)
     if docs_dir:
         page.screenshot(path=str(Path(docs_dir) / "login.png"), full_page=True)
     page.get_by_role("button", name="Access guide").click()

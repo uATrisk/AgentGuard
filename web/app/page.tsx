@@ -168,29 +168,7 @@ const labels: Record<string, string> = {
 function Badge({ value }: { value: string }) {
   return <span className={"badge " + value}>{labels[value] || value}</span>;
 }
-function SymbolMark() {
-  return (
-    <svg viewBox="0 0 40 40" fill="none" className="mark" aria-hidden="true">
-      <g
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20 3 35 9V18Q35 30 20 37Q5 30 5 18V9Z" />
-        <path d="M6 23 16 12 28 31M12 30 25 15 34 23M16 34l9-10 5 5" />
-      </g>
-    </svg>
-  );
-}
-function Brand() {
-  return (
-    <div className="brand">
-      <SymbolMark />
-      AgentGuard
-    </div>
-  );
-}
+import { Brand } from "./Brand";
 function Instructions() {
   const command = process.env.NEXT_PUBLIC_DOCKER === "1"
     ? "./key.sh --docker "

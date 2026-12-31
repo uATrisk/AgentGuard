@@ -1,4 +1,5 @@
 import "./style.css";
+import "./theme.css";
 export const metadata = {
   title: "AgentGuard · Security console",
   description: "Local policy and approvals lab",
