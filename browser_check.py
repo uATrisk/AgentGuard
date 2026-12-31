@@ -52,7 +52,24 @@ def check(page, base, docs_dir=None):
             )
         assert overflow, f"Horizontal page overflow on {label}"
 
-    expect(page.locator(".brand").first).to_have_css("font-family", "Michroma, sans-serif")
+    for width in (390, 820, 1360):
+        page.set_viewport_size({"width": width, "height": 860})
+        assert_no_horizontal_overflow(f"landing-{width}")
+        if docs_dir:
+            page.screenshot(
+                path=str(Path(docs_dir) / f"landing-{width}.png"), full_page=True
+            )
+    page.get_by_role("button", name="Follow a request").click()
+    for title in ("Agent", "Gateway", "Policy", "Reviewer", "Audit log"):
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+        page.get_by_role(
+            "button", name="Finish" if title == "Audit log" else "Next"
+        ).click()
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    expect(page.locator(".roles dt")).to_have_count(3)
+    expect(page.locator(".brand").first).to_have_css(
+        "font-family", "Michroma, sans-serif"
+    )
     expect(page.locator(".brand svg")).to_have_count(0)
     if docs_dir:
         page.screenshot(path=str(Path(docs_dir) / "login.png"), full_page=True)
@@ -262,7 +279,9 @@ def check(page, base, docs_dir=None):
     page.set_viewport_size({"width": 1360, "height": 860})
     login("nova")
     page.get_by_role("button", name="Audit trail").click()
-    expect(page.locator(".row-btn", has_text="rejected escalation").first).to_be_visible()
+    expect(
+        page.locator(".row-btn", has_text="rejected escalation").first
+    ).to_be_visible()
     expect(page.locator(".row-btn", has_text="Atlas")).to_have_count(0)
     page.locator(".row-btn", has_text="approved escalation").first.click()
     page.get_by_role("button", name="Filter exact reference").click()

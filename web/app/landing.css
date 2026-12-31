@@ -1,0 +1,184 @@
+.landing {
+  background: var(--void) url("/eclipse.webp") center/100% 100% no-repeat;
+  min-height: 100svh;
+  padding: 0 7vw 6vh;
+  display: flex;
+  flex-direction: column;
+}
+.landing header,
+.landing nav,
+.landing section {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.landing header {
+  justify-content: space-between;
+  min-height: 92px;
+}
+.landing header button {
+  border-left: 1px solid var(--line);
+  padding-left: 32px;
+}
+.landing main {
+  margin: auto 0;
+  padding: 60px 0 90px;
+  width: 56%;
+}
+.landing h1 {
+  font: 450 min(6.75vw, 112px)/1.02 Geist;
+  letter-spacing: -0.053em;
+  outline: none;
+  box-shadow: none;
+}
+.landing p {
+  font-size: clamp(17px, 1.46vw, 23px);
+  color: #c0bcd1;
+  line-height: 1.47;
+  max-width: 24em;
+  margin: 27px 0 34px;
+}
+.landing .primary {
+  height: 48px;
+  font-size: 16px;
+  min-width: 134px;
+}
+.landing section button:not(.primary) {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  min-height: 44px;
+}
+.landing small,
+.stage {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 16px 0;
+}
+.login .cover {
+  background: var(--void) url("/eclipse.webp") 82% center/cover;
+  border-radius: 26px;
+}
+.login .cover button {
+  color: white;
+}
+.login {
+  background: var(--void);
+}
+.roles {
+  margin: 20px 0 26px;
+}
+.roles div {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  align-items: start;
+}
+.roles dt {
+  color: var(--accent);
+}
+.roles dd {
+  color: var(--muted);
+}
+.door .signin > p {
+  margin-bottom: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing main {
+    animation: arrive 0.5s both;
+  }
+  .stage {
+    animation: pass 0.7s both;
+  }
+  @keyframes pass {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+@media (max-width: 960px) {
+  .landing {
+    padding-inline: 5vw;
+  }
+  .landing p {
+    max-width: 20em;
+  }
+  .landing {
+    background-size: 125% auto;
+    background-position: 55% 38%;
+  }
+  .login {
+    grid-template-columns: 36% minmax(0, 1fr);
+  }
+}
+@media (max-width: 670px) {
+  .landing {
+    background: none;
+    position: relative;
+    isolation: isolate;
+    padding: 0 6vw max(36px, 6svh);
+    min-height: max(100svh, 740px);
+  }
+  .landing:before {
+    content: "";
+    background: url("/dawn.webp") center top/100% 100% no-repeat;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .landing header {
+    min-height: 74px;
+  }
+  .landing header a {
+    display: none;
+  }
+  .landing header button {
+    border: none;
+    min-height: 44px;
+  }
+  .landing main {
+    width: 100%;
+    margin: auto 0 0;
+    padding: 0;
+  }
+  .landing h1 {
+    font-size: 12.7vw;
+  }
+  .landing p {
+    margin: 20px 0 32px;
+    font-size: 17px;
+  }
+  .landing section {
+    display: grid;
+    gap: 6px;
+  }
+  .landing section button:not(.primary) {
+    text-decoration: none;
+  }
+  .landing .primary {
+    height: 54px;
+  }
+  .landing small {
+    text-align: center;
+  }
+  .login {
+    display: block;
+    padding: 0 6vw;
+  }
+  .login .cover {
+    display: flex;
+    background: none;
+    min-height: 0;
+    height: 74px;
+    padding: 0;
+    justify-content: center;
+  }
+  .login .door {
+    padding: 28px 0;
+  }
+}

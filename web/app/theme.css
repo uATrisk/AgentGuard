@@ -1,25 +1,88 @@
-@font-face{font-family:Geist;src:url(@fontsource-variable/geist/files/geist-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
-@font-face{font-family:Mono;src:url(@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2);font-display:swap}
-@font-face{font-family:Michroma;src:url(@fontsource/michroma/files/michroma-latin-400-normal.woff2);font-display:swap}
-:root {
-  color-scheme:dark;
-  --void:#02010d;
-  --panel:#0b0820;
-  --glow:#6a45ff;
-  --accent:#c4b0ff;
-  --ink:#f8f6ff;
-  --muted:#bcb6d0;
-  --line:#bdaaff38;
-  --fog:#191432;
-  --book:Geist,sans-serif;
+@font-face {
+  font-family: Geist;
+  src: url(@fontsource-variable/geist/files/geist-latin-wght-normal.woff2);
+  font-weight: 100 900;
+  font-display: swap;
 }
-body {background:var(--void)}
-.brand,.mast .brand,.draw .brand,.cover .brand{font:400 17px Michroma,sans-serif;letter-spacing:-.04em}
-code,time,.ref{font-family:Mono,monospace}
-.primary,.secondary {border-radius:100px;min-height:44px;padding-inline:20px}
-nav [aria-current]::after{background:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 18px #6a45ff66}
-@keyframes arrive{from{opacity:0;transform:translateY(9px)}}
-@media(prefers-reduced-motion:no-preference){dialog[open],.paper,.signin{animation:arrive .35s ease-out}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media(max-width:800px){.brand,.mast .brand,.draw .brand{font-size:15px}}
+@font-face {
+  font-family: Mono;
+  src: url(@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: Michroma;
+  src: url(@fontsource/michroma/files/michroma-latin-400-normal.woff2);
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --void: #02010d;
+  --panel: #0b0820;
+  --glow: #6a45ff;
+  --accent: #c4b0ff;
+  --ink: #f8f6ff;
+  --muted: #bcb6d0;
+  --line: #bdaaff38;
+  --fog: #191432;
+  --book: Geist, sans-serif;
+}
+body {
+  background: var(--void);
+}
+.brand,
+.mast .brand,
+.draw .brand,
+.cover .brand {
+  font:
+    400 17px Michroma,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+code,
+time,
+.ref {
+  font-family: Mono, monospace;
+}
+.primary,
+.secondary {
+  border-radius: 100px;
+  min-height: 44px;
+  padding-inline: 20px;
+}
+nav [aria-current]::after {
+  background: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 18px #6a45ff66;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  .paper,
+  .signin {
+    animation: arrive 0.35s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 800px) {
+  .brand,
+  .mast .brand,
+  .draw .brand {
+    font-size: 15px;
+  }
+}
