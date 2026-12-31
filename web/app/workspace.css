@@ -1,0 +1,302 @@
+.workspace {
+  background: linear-gradient(145deg, #0c0920, #050411 62%);
+  --gap: clamp(24px, 5vw, 84px);
+}
+.workspace .mast {
+  background: transparent;
+}
+.workspace .profile button {
+  color: var(--accent);
+  width: auto;
+  font-size: 14px;
+  margin-left: 12px;
+}
+.leftrail {
+  border-right: 1px solid var(--line);
+  padding-right: 24px;
+}
+.casebox .case {
+  display: block;
+  border-radius: 0;
+  padding: 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.casebox .chosen {
+  background: linear-gradient(90deg, #281d50, #150f2b70);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.case code {
+  font-size: 13px;
+  color: var(--accent);
+}
+.casebox .case b {
+  font-size: 17px;
+  letter-spacing: -0.015em;
+  font-weight: 490;
+  margin-top: 3px;
+  white-space: normal;
+}
+.casebox .case small {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+.workspace .folio {
+  display: block;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: none;
+  padding: 0;
+  overflow: visible;
+}
+.workspace .folio:before {
+  content: none;
+}
+.workspace .folio code {
+  color: var(--accent);
+  font-size: 14px;
+  margin-right: 14px;
+}
+.workspace .folio .badge {
+  color: var(--muted);
+  font-weight: 410;
+  font-size: 14px;
+}
+.workspace .folio h2 {
+  max-width: none;
+  margin: 9px 0 0;
+  letter-spacing: -0.04em;
+  font: 480 clamp(34px, 3.7vw, 52px)/1.12 Geist;
+}
+.workspace .toolpicker {
+  background: none;
+  padding: 0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.workspace .toolpicker button {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px 3px;
+  border-bottom: 2px solid transparent;
+}
+.workspace .toolpicker [aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  font-weight: 510;
+}
+.workspace .reply {
+  background: none;
+  border-radius: 0;
+  padding: 16px 0 0;
+  margin: 0;
+}
+.workspace .reply p {
+  color: var(--ink);
+}
+.workspace .shortcuts {
+  margin-top: 12px;
+  padding: 14px 0;
+}
+.workspace .shortcuts button,
+.workspace .utilities button {
+  font-size: 14px;
+  font-weight: 430;
+  color: var(--muted);
+}
+.workspace .shortcuts button:hover,
+.workspace .utilities button:hover {
+  color: white;
+}
+.workspace .primary,
+.workspace .secondary {
+  border-radius: 40px;
+  min-height: 44px;
+}
+.workspace .mobilebtn {
+  width: auto;
+  text-transform: capitalize;
+  font-size: 14px;
+}
+.phoneActions {
+  display: none;
+}
+.workspace .history h2 {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.workspace .moment .sentence,
+.workspace .moment .batch {
+  border: 0;
+  padding-left: 8px;
+}
+.workspace .moment time {
+  font-size: 12px;
+  color: var(--muted);
+}
+.workspace .moment b {
+  font-weight: 540;
+}
+.workspace .moment {
+  padding-block: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.workspace .dateline {
+  font-weight: 400;
+  color: var(--muted);
+}
+.workspace .togglefeed [aria-pressed="true"] {
+  font-weight: 500;
+  border-color: var(--accent);
+}
+.workspace .caseicon {
+  display: none;
+}
+.workspace dialog {
+  border: 1px solid var(--line);
+}
+.workspace .fold .desk,
+.workspace.fold .desk {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace .fold .restore,
+.workspace.fold .restore {
+  float: none;
+}
+@media (max-width: 1000px) {
+  .workspace .toolrow {
+    flex-wrap: wrap;
+  }
+  .workspace .profile b,
+  .workspace .profile small {
+    display: none;
+  }
+  .workspace .profile button {
+    margin: 0;
+  }
+  .workspace .mast nav {
+    gap: 16px;
+  }
+}
+@media (max-width: 800px) {
+  .workspace .mast .frame > nav {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: auto;
+    gap: 0;
+    background: #0b0820;
+    border-top: 1px solid var(--line);
+    padding: 0 8px env(safe-area-inset-bottom);
+  }
+  .workspace .mast nav button {
+    font: 460 clamp(13px, 3.55vw, 15px) Geist;
+    height: 62px;
+    letter-spacing: -0.01em;
+  }
+  .workspace .mast nav [aria-current] {
+    color: var(--ink);
+  }
+  .workspace .mast nav [aria-current]:after {
+    inset: auto 18% 9px;
+    background: var(--accent);
+  }
+  .workspace .desk {
+    display: block;
+    padding: 30px 0 calc(105px + env(safe-area-inset-bottom));
+  }
+  .workspace .frame {
+    width: 89%;
+  }
+  .workspace .desktopTools {
+    display: none;
+  }
+  .phoneActions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .phoneActions button {
+    flex: 1;
+    padding: 10px;
+  }
+  .workspace dialog:has(.casebox),
+  .workspace dialog:has(.toolform) {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
+  }
+  .workspace dialog .case {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 4px;
+    background: none;
+    box-shadow: none;
+  }
+  .workspace dialog .chosen b {
+    color: var(--accent);
+  }
+  .workspace dialog .profile {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .workspace dialog .guide {
+    margin-right: 18px;
+  }
+  .workspace .toolpicker {
+    gap: 5px;
+    justify-content: space-between;
+  }
+  .workspace .toolpicker button {
+    font-size: 14px;
+    white-space: normal;
+    flex: auto;
+  }
+  .workspace .mobilebtn {
+    display: flex;
+    width: auto;
+    min-height: 44px;
+  }
+  .workspace .reply {
+    display: grid;
+    gap: 10px;
+  }
+  .workspace .reply button {
+    margin: 0;
+    justify-self: start;
+    order: 4;
+  }
+  .workspace .history .moment {
+    grid-template-columns: 1fr;
+    padding-block: 15px;
+  }
+  .workspace .moment .sentence,
+  .workspace .moment .batch {
+    padding: 5px 0;
+  }
+  .workspace .moment time:empty {
+    display: none;
+  }
+  .workspace .moment button {
+    text-align: left;
+  }
+  .workspace .toolform {
+    padding-bottom: 0;
+    border: 0;
+  }
+  .workspace .shortcuts {
+    display: none;
+  }
+  .workspace .profile button {
+    font-size: 15px;
+  }
+  .workspace .paper * {
+    scroll-margin-bottom: 90px;
+  }
+}

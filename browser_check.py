@@ -114,7 +114,15 @@ def check(page, base, docs_dir=None):
         page.screenshot(path=str(Path(docs_dir) / "operator.png"), full_page=True)
     page.set_viewport_size({"width": 390, "height": 850})
     assert_no_horizontal_overflow("operator-mobile")
-    page.get_by_role("combobox", name="Case").select_option("AG-307")
+    page.get_by_role("button", name="Switch case").click()
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.get_by_role("dialog").get_by_role("button", name="Delivery dispute").click()
+    expect(page.get_by_role("dialog")).to_be_hidden()
+    page.get_by_role("button", name="Case tools").click()
+    expect(
+        page.get_by_role("dialog").get_by_role("button", name="Run tool")
+    ).to_be_visible()
+    page.keyboard.press("Escape")
     expect(page.locator(".folio")).to_contain_text("Delivery dispute")
     if docs_dir:
         page.screenshot(path=str(Path(docs_dir) / "delivery.png"))
@@ -245,7 +253,7 @@ def check(page, base, docs_dir=None):
     expect(page.locator(".row-btn")).to_have_count(1)
     expect(page.locator(".row-btn")).to_contain_text("was denied")
     # 8. Overview escalated badge & optional screenshot
-    page.get_by_role("button", name="Overview", exact=True).click()
+    page.get_by_role("button", name="Cases", exact=True).click()
     expect(page.locator(".casebox .escalated")).to_have_count(1)
     expect(page.locator(".inspector .escalated")).to_have_count(1)
     if os.getenv("AG_SCREENSHOT"):
@@ -256,17 +264,17 @@ def check(page, base, docs_dir=None):
     # 9. Mobile 390px overflow checks across tabs
     page.set_viewport_size({"width": 390, "height": 850})
     assert_no_horizontal_overflow("overview-mobile")
+    expect(page.locator("nav button")).to_have_count(4)
+    expect(page.locator("nav svg")).to_have_count(0)
+    expect(page.locator("nav [aria-current]")).to_have_text("Cases")
     if docs_dir:
         page.screenshot(path=str(Path(docs_dir) / "mobile.png"), full_page=False)
-    page.get_by_role("button", name="Open menu").click()
     page.locator("nav").get_by_role("button", name="Approvals").click()
     assert_no_horizontal_overflow("approvals-mobile")
-    page.get_by_role("button", name="Open menu").click()
     page.get_by_role("button", name="Audit trail").click()
     page.locator(".row-btn").first.click()
     assert_no_horizontal_overflow("audit-mobile-details")
     page.get_by_role("button", name="Close event details").click()
-    page.get_by_role("button", name="Open menu").click()
     page.get_by_role("button", name="Policy").click()
     assert_no_horizontal_overflow("policy-mobile")
 

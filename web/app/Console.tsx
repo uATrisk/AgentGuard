@@ -1,233 +1,26 @@
-import {
-  useState,
-  useEffect,
-  useCallback,
-  useRef,
-  type ReactNode,
-} from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
-  Check,
-  Copy,
-  LogOut,
   RefreshCw,
   Search,
   X,
   Clock3,
-  Eye,
-  EyeOff,
-  KeyRound,
-  CircleHelp,
   PanelLeft,
   Inbox,
   History,
-  Menu,
-  CircleCheck,
   Filter,
-  CircleX,
 } from "lucide-react";
-import {api,ApiError,names,demo,type Reply,type Data,type Item,type PendingReview} from "./api"
-import {Modal} from "./Modal";import {Instructions} from "./Login"
-function companionStatus(
-  target: Item,
-  visibleEvents: Item[],
-  pending: PendingReview[],
-): string | null {
-  if (target.tool !== "case.escalate") return null;
-  if (!["review", "approved", "rejected", "expired"].includes(target.outcome)) {
-    return null;
-  }
-  const matches = visibleEvents.filter(
-    (e) => e.request_id === target.request_id,
-  );
-  const hasRequest = matches.some((e) => e.outcome === "review");
-  const hasResolution = matches.some((e) =>
-    ["approved", "rejected", "expired"].includes(e.outcome),
-  );
-  if (hasRequest && hasResolution) {
-    return `Both request and resolution events are visible (${matches.length} linked events).`;
-  }
-  if (hasRequest && !hasResolution) {
-    if (pending.some((p) => p.id === target.request_id)) {
-      return "Companion resolution event is still pending human review.";
-    }
-    return "Companion resolution event is outside the visible window for this session.";
-  }
-  if (!hasRequest && hasResolution) {
-    return "Companion request event is outside the visible window for this session.";
-  }
-  return null;
-}
-
-const clock = (date: string | Date) =>
-  new Date(date).toLocaleTimeString("en-GB");
-const day = (date: string | Date) =>
-  new Date(date).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-const labels: Record<string, string> = {
-  allow: "Allowed",
-  deny: "Denied",
-  review: "Requested",
-  pending: "Awaiting review",
-  open: "Open",
-  escalated: "Escalated",
-  approved: "Approved",
-  rejected: "Rejected",
-  expired: "Expired",
-};
+import { api, ApiError, type Reply, type Data, type Item } from "./api";
+import { Modal } from "./Modal";
+import { Instructions } from "./Login";
+import { Brand } from "./Brand";
+import { CaseList, caseState } from "./CaseList";
+import { CaseTools } from "./CaseTools";
+import { Journal } from "./Journal";
+import { clock, day, labels, tools, prompts, companionStatus } from "./events";
+import "./workspace.css";
 function Badge({ value }: { value: string }) {
   return <span className={"badge " + value}>{labels[value] || value}</span>;
-}
-import { Brand } from "./Brand";
-const tools: Record<string, string> = {
-  "case.read": "Read case",
-  "case.escalate": "Escalate case",
-  "note.preview": "Redact note",
-};
-const prompts: Record<string, string> = {
-  "case.read": "Check the subject and current status of a dispute.",
-  "note.preview": "Preview how the gateway masks sensitive text.",
-  "case.escalate": "Request a decision from a separate reviewer.",
-};
-const minuteKey = (e: Item) => Math.floor(Date.parse(e.at) / 60000);
-function describe(e: Item) {
-  const noun =
-    e.tool === "case.read"
-      ? "read access"
-      : e.tool === "note.preview"
-        ? "a note preview"
-        : e.tool === "case.escalate"
-          ? "escalation"
-          : "a tool call";
-  switch (e.outcome) {
-    case "approved":
-      return "approved escalation";
-    case "rejected":
-      return e.reason === "policy_changed"
-        ? "closed the request after a policy change"
-        : "rejected escalation";
-    case "expired":
-      return "closed an expired request";
-    case "review":
-      return "requested escalation";
-    case "deny":
-      return "was denied " + noun;
-    case "allow":
-      return e.tool === "case.read"
-        ? "opened"
-        : e.tags.length
-          ? "previewed a redacted note"
-          : "previewed a note";
-    default:
-      return e.outcome;
-  }
-}
-const actorName = (e: Item) => e.actor[0].toUpperCase() + e.actor.slice(1);
-function Journal({
-  events,
-  cases,
-  inspect,
-  audit,
-}: {
-  events: Item[];
-  cases: Data["cases"];
-  inspect: (e: Item) => void;
-  audit: boolean;
-}) {
-  const groups: Item[][] = [];
-  for (const e of events) {
-    const group = groups.at(-1),
-      last = group?.[0];
-    if (
-      !audit &&
-      last &&
-      group &&
-      e.outcome === "review" &&
-      last.outcome === "review" &&
-      last.actor === e.actor &&
-      minuteKey(e) === minuteKey(last) &&
-      !group.some((row) => row.case_id === e.case_id)
-    )
-      group.push(e);
-    else groups.push([e]);
-  }
-  return (
-    <div className={"journal " + (audit ? "audit" : "")}>
-      {groups.map((batch, index) => {
-        const e = batch[0],
-          prev = groups[index - 1]?.[0];
-        const newDay = !prev || day(prev.at) !== day(e.at);
-        const when = audit ? clock(e.at) : clock(e.at).slice(0, 5);
-        const name = actorName(e);
-        const decision = (
-          <>
-            <b>{name}</b>{" "}
-            <span className={"verb " + e.outcome}>{describe(e)}</span>
-          </>
-        );
-        return (
-          <div key={e.seq}>
-            {newDay && (
-              <div className="dateline">
-                {day(e.at) === day(new Date()) ? "Today" : day(e.at)}
-              </div>
-            )}
-            <div className="moment">
-              <time dateTime={e.at} title={day(e.at) + " " + clock(e.at)}>
-                {audit || !prev || minuteKey(prev) !== minuteKey(e) ? when : ""}
-              </time>
-              {batch.length > 1 ? (
-                <div className="batch">
-                  <p>
-                    {decision} for {batch.length} cases
-                  </p>
-                  <div>
-                    {batch.map((row) => (
-                      <button
-                        key={row.seq}
-                        className="row-btn"
-                        title={"Open event " + row.seq + " · " + clock(row.at)}
-                        onClick={() => inspect(row)}
-                      >
-                        {cases[row.case_id]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <button
-                  className="row-btn sentence"
-                  onClick={() => inspect(e)}
-                  title={"Open event " + e.seq + " · " + clock(e.at)}
-                >
-                  <span>
-                    {decision}{" "}
-                    <span className="forcase">
-                      {e.outcome === "allow" && e.tool === "case.read"
-                        ? ""
-                        : "for "}
-                      {cases[e.case_id]}
-                    </span>
-                  </span>
-                  {audit && (
-                    <small>
-                      {e.case_id} &nbsp; / &nbsp; {e.tool} &nbsp; / &nbsp;{" "}
-                      {e.request_id.slice(0, 8)}
-                      {e.tags.length ? " · " + e.tags.join(", ") : ""}
-                    </small>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 const tabs = ["Overview", "Approvals", "Audit trail", "Policy"];
 type Pending = Data["pending"][number];
@@ -242,9 +35,7 @@ export function Console({
 }) {
   const [data, set] = useState(initial),
     [tab, go] = useState(0),
-    [tool, choose] = useState("case.read"),
     [id, pick] = useState(initial.pending[0]?.case_id || "AG-104"),
-    [note, edit] = useState(demo),
     [result, show] = useState<Reply | null>(null),
     [error, warn] = useState(""),
     [busy, lock] = useState(false),
@@ -256,17 +47,12 @@ export function Console({
     [updated, stamp] = useState(new Date()),
     [stale, offline] = useState(false),
     [loading, spin] = useState(false);
-  useEffect(() => {
-    function close(e: KeyboardEvent) {
-      if (e.key === "Escape") setMenu(false);
-    }
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, []);
   const generation = useRef(0);
   const polling = useRef<AbortController | null>(null);
   const [collapsed, collapse] = useState(false);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState(false),
+    [picker, setPicker] = useState(false),
+    [toolSheet, setToolSheet] = useState(false);
   const [scope, limit] = useState("");
   const [help, tips] = useState(false);
 
@@ -328,7 +114,7 @@ export function Console({
   function navigate(i: number, query = "") {
     if (busy) return;
     go(i);
-    setOnlyCase(false);
+    setOnlyCase(initial.role !== "reviewer");
     limit("");
     setMenu(false);
     show(null);
@@ -359,26 +145,22 @@ export function Console({
       );
   const queue = data.pending.length;
   const events = filtered.filter((e) => !scope || e.outcome === scope);
-  const [onlyCase, setOnlyCase] = useState(false);
-  const cases = Object.entries(data.cases);
-  const status = (k: string) =>
-    data.escalated.includes(k)
-      ? "escalated"
-      : data.pending.some((r) => r.case_id === k)
-        ? "pending"
-        : "open";
+  const [onlyCase, setOnlyCase] = useState(!reviewer);
+  const status = (k: string) => caseState(data, k);
   const current = data.pending.find((r) => r.case_id === id);
   const shown =
     tab === 0 && onlyCase ? events.filter((e) => e.case_id === id) : events;
   function changeCase(k: string) {
     if (busy) return;
     pick(k);
+    setPicker(false);
+    setToolSheet(false);
     show(null);
     warn("");
     setMenu(false);
   }
   const feedback = result && (
-    <div aria-live="polite" className="reply">
+    <div aria-live="polite" className={"reply " + result.outcome}>
       <div>
         <b>{labels[result.outcome]}</b>{" "}
         {result.reason !== "permitted" && (
@@ -387,7 +169,7 @@ export function Console({
       </div>
       {result.result && <p>{Object.values(result.result).join(" · ")}</p>}
       <button className="link" onClick={() => navigate(2, result.request_id)}>
-        View record <ArrowUpRight />
+        View record
       </button>
     </div>
   );
@@ -411,40 +193,62 @@ export function Console({
         <button
           key={t}
           aria-current={i === tab ? "page" : undefined}
-          aria-label={t}
-          onClick={() => navigate(i)}
+          aria-label={i === 0 ? "Cases" : t}
+          onClick={() =>
+            i === 0 &&
+            tab === 0 &&
+            window.matchMedia("(max-width:800px)").matches
+              ? setPicker(true)
+              : navigate(i)
+          }
         >
-          {t}
-          {i === 1 && queue > 0 && <em>{queue}</em>}
+          {i === 0 ? "Cases" : t}
         </button>
       ))}
     </nav>
   );
   const account = (
     <div className="profile">
-      <div className="initial">{data.actor[0].toUpperCase()}</div>
       <div>
         <b>{data.actor[0].toUpperCase() + data.actor.slice(1)}</b>
         <small>{data.role}</small>
       </div>
-      <button aria-label="Sign out" title="Sign out" onClick={exit}>
-        <LogOut />
-      </button>
+      <button onClick={exit}>Sign out</button>
     </div>
   );
-  const art = (key: string) => ({
-    backgroundImage: "url(/AG-" + key.slice(3) + ".webp)",
-  });
+  const caseList = (
+    <CaseList
+      data={data}
+      id={id}
+      busy={busy}
+      select={(k) => {
+        navigate(0);
+        changeCase(k);
+      }}
+    />
+  );
+  const toolForm = (
+    <CaseTools
+      key={id}
+      id={id}
+      busy={busy}
+      clear={() => show(null)}
+      submit={(body) => {
+        setToolSheet(false);
+        run("calls", body);
+      }}
+    />
+  );
   const views = (
     <div className="shortcuts">
       <h3>Audit views</h3>
       {(
         [
-          ["deny", "Blocked calls", CircleX],
-          ["review", "Review requests", Clock3],
-          ["approved", "Approved requests", CircleCheck],
+          ["deny", "Blocked calls"],
+          ["review", "Review requests"],
+          ["approved", "Approved requests"],
         ] as const
-      ).map(([key, title, Icon]) => (
+      ).map(([key, title]) => (
         <button
           key={key}
           aria-pressed={tab === 2 && scope === key}
@@ -455,7 +259,6 @@ export function Console({
             }
           }}
         >
-          <Icon />
           {title}
         </button>
       ))}
@@ -474,31 +277,7 @@ export function Console({
           <PanelLeft />
         </button>
       </div>
-      <div className="casebox">
-        {cases.map(([k, v]) => (
-          <button
-            key={k}
-            className={"case " + (k === id ? "chosen" : "")}
-            disabled={busy}
-            aria-pressed={k === id}
-            onClick={() => {
-              navigate(0);
-              changeCase(k);
-            }}
-          >
-            <span className="thumb" style={art(k)} />
-            <span>
-              <b>{v}</b>
-              <small>{k}</small>
-            </span>
-            <span className="sr">{labels[status(k)]}</span>
-            {status(k) === "escalated" && (
-              <Check className="escalated" aria-label="Escalated" />
-            )}
-            {status(k) === "pending" && <Clock3 aria-label="Awaiting review" />}
-          </button>
-        ))}
-      </div>
+      {caseList}
       {views}
       <div className="utilities">
         <button
@@ -507,7 +286,6 @@ export function Console({
             setMenu(false);
           }}
         >
-          <CircleHelp />
           Access guide
         </button>
         <button
@@ -524,13 +302,13 @@ export function Console({
   const activity = (
     <section className="history">
       <div className="bar flowtitle">
-        <h2>{tab === 2 ? "Events" : "Activity"}</h2>
+        <h2>{tab === 2 ? "Events" : "Request history"}</h2>
         {tab === 0 ? (
           <button
             className="link"
             onClick={() => navigate(2, onlyCase ? id : "")}
           >
-            Full audit <ArrowRight />
+            Full audit
           </button>
         ) : (
           <label className="filter">
@@ -648,29 +426,42 @@ export function Console({
             aria-label="Open menu"
             onClick={() => setMenu(true)}
           >
-            <Menu />
+            {data.actor[0].toUpperCase() + data.actor.slice(1)} · {data.role}
           </button>
         </div>
       </header>
       {menu && (
-        <div className="mobiletray">
+        <Modal title="Account" close={() => setMenu(false)}>
+          {account}
           <button
-            className="scrim"
-            onClick={() => setMenu(false)}
-            aria-label="Close menu"
-          />
-          <div className="draw">
-            <div className="bar">
-              <Brand />
-              <button onClick={() => setMenu(false)} aria-label="Dismiss">
-                <X />
-              </button>
-            </div>
-            {nav}
-            {rail}
-            {account}
-          </div>
-        </div>
+            className="guide"
+            onClick={() => {
+              setMenu(false);
+              tips(true);
+            }}
+          >
+            Access guide
+          </button>
+          <button
+            className="secondary"
+            onClick={() => {
+              refresh();
+              setMenu(false);
+            }}
+          >
+            Refresh
+          </button>
+        </Modal>
+      )}
+      {picker && (
+        <Modal title="Switch case" close={() => setPicker(false)}>
+          {caseList}
+        </Modal>
+      )}
+      {toolSheet && (
+        <Modal title="Case tools" close={() => setToolSheet(false)}>
+          {toolForm}
+        </Modal>
       )}
       <div className="frame desk">
         {!collapsed && <div className="leftrail">{rail}</div>}
@@ -686,7 +477,10 @@ export function Console({
             </button>
           )}
           {stale && (
-            <p role="alert">Connection lost. Showing the last snapshot.</p>
+            <p role="alert">
+              Connection lost. Showing the last snapshot.{" "}
+              <button onClick={refresh}>Retry</button>
+            </p>
           )}
           {error && (
             <div className="bar alert-row" role="alert">
@@ -714,27 +508,23 @@ export function Console({
           {tab === 0 && (
             <>
               <h1 className="sr">Overview</h1>
-              <div className="compactPicker">
-                <label>
-                  Case
-                  <select
-                    value={id}
-                    disabled={busy}
-                    onChange={(e) => changeCase(e.target.value)}
-                  >
-                    {cases.map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v} · {k}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
               <section className="inspector">
-                <div className="folio" style={art(id)} key={id}>
-                  <div className="serial">Dispute &nbsp; / &nbsp; {id}</div>
+                <div className="folio" key={id}>
+                  <code>{id}</code> <Badge value={status(id)} />
                   <h2>{data.cases[id]}</h2>
-                  <Badge value={status(id)} />
+                </div>
+                <div className="phoneActions">
+                  <button className="primary" onClick={() => setPicker(true)}>
+                    Switch case
+                  </button>
+                  {!reviewer && (
+                    <button
+                      className="secondary"
+                      onClick={() => setToolSheet(true)}
+                    >
+                      Case tools
+                    </button>
+                  )}
                 </div>
                 {reviewer ? (
                   <div className="decisionbar">
@@ -765,68 +555,11 @@ export function Console({
                     </div>
                     {current && decisionButtons(current)}
                     <button className="link" onClick={() => navigate(1)}>
-                      View approvals <ArrowUpRight />
+                      View approvals
                     </button>
                   </div>
                 ) : (
-                  <form
-                    className="toolform"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      run("calls", {
-                        tool,
-                        case_id: id,
-                        ...(tool === "note.preview" ? { note } : {}),
-                      });
-                    }}
-                  >
-                    <fieldset disabled={busy}>
-                      <div className="toolrow">
-                        <div
-                          className="toolpicker"
-                          role="group"
-                          aria-label="Choose a tool"
-                        >
-                          {Object.entries(names).map(([key, label]) => (
-                            <button
-                              key={key}
-                              type="button"
-                              aria-pressed={tool === key}
-                              onClick={() => {
-                                choose(key);
-                                show(null);
-                              }}
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                        <button className="primary" type="submit">
-                          {busy ? "Running…" : "Run tool"}
-                          <ArrowRight />
-                        </button>
-                      </div>
-                      {tool === "note.preview" ? (
-                        <label className="note">
-                          Note{" "}
-                          <small className="synthetic-warning">
-                            Synthetic data only
-                          </small>
-                          <textarea
-                            required
-                            maxLength={500}
-                            value={note}
-                            onChange={(e) => {
-                              edit(e.target.value);
-                              show(null);
-                            }}
-                          />
-                        </label>
-                      ) : (
-                        <p>{prompts[tool]}</p>
-                      )}
-                    </fieldset>
-                  </form>
+                  <div className="desktopTools">{toolForm}</div>
                 )}
                 {feedback}
               </section>
