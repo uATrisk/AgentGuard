@@ -1,23 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import {
-  ArrowRight,
-  RefreshCw,
-  Search,
-  X,
-  Clock3,
-  PanelLeft,
-  Inbox,
-  History,
-  Filter,
-} from "lucide-react";
+import { ArrowRight, RefreshCw, X, PanelLeft } from "lucide-react";
 import { api, ApiError, type Reply, type Data, type Item } from "./api";
 import { Modal } from "./Modal";
 import { Instructions } from "./Login";
 import { Brand } from "./Brand";
 import { CaseList, caseState } from "./CaseList";
 import { CaseTools } from "./CaseTools";
-import { Journal } from "./Journal";
-import { clock, day, labels, tools, prompts, companionStatus } from "./events";
+import { Approvals, Deadline } from "./Approvals";
+import { Policy } from "./Policy";
+import { VerifyChain } from "./VerifyChain";
+import { Activity } from "./Activity";
+import { clock, day, labels, companionStatus } from "./events";
 import "./workspace.css";
 function Badge({ value }: { value: string }) {
   return <span className={"badge " + value}>{labels[value] || value}</span>;
@@ -300,119 +293,23 @@ export function Console({
     </aside>
   );
   const activity = (
-    <section className="history">
-      <div className="bar flowtitle">
-        <h2>{tab === 2 ? "Events" : "Request history"}</h2>
-        {tab === 0 ? (
-          <button
-            className="link"
-            onClick={() => navigate(2, onlyCase ? id : "")}
-          >
-            Full audit
-          </button>
-        ) : (
-          <label className="filter">
-            <Filter />
-            <select
-              aria-label="Filter by decision"
-              value={scope}
-              onChange={(e) => limit(e.target.value)}
-            >
-              <option value="">All decisions</option>
-              {[
-                "allow",
-                "deny",
-                "review",
-                "approved",
-                "rejected",
-                "expired",
-              ].map((k) => (
-                <option key={k} value={k}>
-                  {labels[k]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-      {tab === 0 && (
-        <div className="togglefeed">
-          <button aria-pressed={!onlyCase} onClick={() => setOnlyCase(false)}>
-            All cases
-          </button>
-          <button aria-pressed={onlyCase} onClick={() => setOnlyCase(true)}>
-            {id} only
-          </button>
-        </div>
-      )}
-      {tab === 2 && (
-        <div className="field search">
-          <Search />
-          <input
-            aria-label="Filter events"
-            placeholder="Search actor, case, tool or reference"
-            value={filter}
-            onChange={(e) => search(e.target.value)}
-          />
-          {(filter || scope) && (
-            <button
-              onClick={() => {
-                search("");
-                limit("");
-              }}
-              aria-label="Clear filters"
-            >
-              <X />
-            </button>
-          )}
-        </div>
-      )}
-      {exact && (
-        <div className="ref-bar bar">
-          <p>
-            {events.length} visible ·{" "}
-            {events.length
-              ? companionStatus(events[0], data.events, data.pending) ||
-                "Matching reference"
-              : "No visible match"}
-          </p>
-          <button className="secondary" onClick={() => search("")}>
-            Clear reference
-          </button>
-        </div>
-      )}
-      <div className="loglist">
-        <Journal
-          events={tab === 0 ? shown.slice(0, 8) : shown}
-          cases={data.cases}
-          inspect={inspect}
-          audit={tab === 2}
-        />
-        {!shown.length && (
-          <div className="empty">
-            <History />
-            <b>
-              {filter || scope
-                ? "No matching activity found"
-                : "No activity yet"}
-            </b>
-            <p>
-              {filter || scope
-                ? "Change the search or decision filter."
-                : reviewer
-                  ? "New decisions will appear here."
-                  : "Run a tool to record your first decision."}
-            </p>
-          </div>
-        )}
-      </div>
-      {tab === 2 && (
-        <small>
-          Showing {events.length} of {data.events.length} recent events ·{" "}
-          {reviewer ? "All identities" : "Your activity"}
-        </small>
-      )}
-    </section>
+    <Activity
+      {...{
+        tab,
+        data,
+        id,
+        shown,
+        scope,
+        filter,
+        exact,
+        onlyCase,
+        inspect,
+        navigate,
+        limit,
+        search,
+        setOnlyCase,
+      }}
+    />
   );
   return (
     <div className={"workspace " + (collapsed ? "fold " : "")}>
@@ -476,6 +373,11 @@ export function Console({
               Show index
             </button>
           )}
+          {busy && (
+            <p role="status" className="progress">
+              Waiting for the gateway…
+            </p>
+          )}
           {stale && (
             <p role="alert">
               Connection lost. Showing the last snapshot.{" "}
@@ -536,7 +438,10 @@ export function Console({
                               current.actor.slice(1)}{" "}
                             requested escalation
                           </b>
-                          <p>Decision due by {clock(current.expires)}</p>
+                          <p>
+                            Policy requires a separate review.{" "}
+                            <Deadline expires={current.expires} />
+                          </p>
                         </>
                       ) : (
                         <>
@@ -553,7 +458,9 @@ export function Console({
                         </>
                       )}
                     </div>
-                    {current && decisionButtons(current)}
+                    {current &&
+                      data.reviewer_can_resolve &&
+                      decisionButtons(current)}
                     <button className="link" onClick={() => navigate(1)}>
                       View approvals
                     </button>
@@ -567,65 +474,18 @@ export function Console({
             </>
           )}
           {tab === 1 && (
-            <section className="approvals">
-              <div className="flowtitle bar">
-                <h2>Pending requests</h2>
-                <span>{queue}</span>
-              </div>
-              {!queue && (
-                <div className="empty">
-                  <Inbox />
-                  <b>Queue clear</b>
-                  <p>No escalations are waiting for review.</p>
-                </div>
-              )}
-              {data.pending.map((r) => (
-                <div className="row" key={r.id}>
-                  <span className="caseicon">
-                    <Clock3 />
-                  </span>
-                  <div>
-                    <b>{data.cases[r.case_id]}</b>
-                    <small>
-                      {r.case_id} · Requested by {r.actor}
-                    </small>
-                  </div>
-                  <time>Expires {clock(r.expires)}</time>
-                  {reviewer && decisionButtons(r)}
-                </div>
-              ))}
+            <>
+              <Approvals data={data} decisions={decisionButtons} />
               {feedback}
-            </section>
+            </>
           )}
-          {tab === 2 && activity}
-          {tab === 3 && (
-            <section className="policy">
-              <div className="flowtitle bar">
-                <h2>Tool permissions</h2>
-                <code>Policy v{data.version}</code>
-              </div>
-              {Object.entries(tools).map(([t, name]) => (
-                <div className="row" key={t}>
-                  <div>
-                    <b>{name}</b>
-                    <small>{prompts[t]}</small>
-                  </div>
-                  <code>{t}</code>
-                  <Badge
-                    value={
-                      data.permissions[t] === "review"
-                        ? "Review required"
-                        : data.permissions[t] || "deny"
-                    }
-                  />
-                </div>
-              ))}
-              <p>
-                Unlisted tools are denied by default. Only a reviewer can
-                resolve an escalation.
-              </p>
-            </section>
+          {tab === 2 && (
+            <>
+              <VerifyChain reviewer={reviewer} token={token} />
+              {activity}
+            </>
           )}
+          {tab === 3 && <Policy data={data} />}
         </main>
       </div>{" "}
       {help && (
@@ -677,8 +537,13 @@ export function Console({
             {pending.r.actor} requested an escalation for {pending.r.case_id} ·{" "}
             {data.cases[pending.r.case_id]}.
           </p>
+          <p>
+            {pending.action === "Approve"
+              ? "Approval escalates this case immediately."
+              : "Rejection closes the request and leaves the case open."}
+          </p>
           <code>
-            Local case only · Expires {clock(pending.r.expires)}
+            Local case only · <Deadline expires={pending.r.expires} />
             <br />
             {pending.r.id}
           </code>

@@ -12,6 +12,7 @@ export type Item = {
 };
 
 export type PendingReview = {
+  version: string;
   id: string;
   actor: string;
   case_id: string;
@@ -26,6 +27,8 @@ export type Data = {
   pending: PendingReview[];
   cases: Record<string, string>;
   escalated: string[];
+  grants: Record<string, Record<string, string>>;
+  reviewer_can_resolve: boolean;
   permissions: Record<string, string>;
 };
 

@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from audit import verify
 from policy import CASES, ROLES, VERSION, Call, decide, redact
 from runtime import DSN, PRINCIPALS, ROOT, keys
 from settings import CONFIG
@@ -229,6 +230,18 @@ def resolve(
         return event(c, actor, call, status, reason, rid, start)
 
 
+@app.get("/api/audit/verify")
+def verify_audit(actor: str = Depends(identity)):
+    # Only reviewers already have visibility across identities.
+    if PRINCIPALS[actor] != "reviewer":
+        raise HTTPException(403, "Reviewer required")
+    with db() as c:
+        c.execute("SET TRANSACTION READ ONLY")
+        valid, count = verify(c)
+        checked_at = c.execute("SELECT now() AS at").fetchone()["at"]
+    return {"valid": valid, "count": count, "checked_at": checked_at}
+
+
 @app.get("/api/console")
 def console(actor: str = Depends(identity)):
     role = PRINCIPALS[actor]
@@ -264,6 +277,8 @@ def console(actor: str = Depends(identity)):
         "role": role,
         "version": VERSION,
         "permissions": ROLES[role],
+        "grants": ROLES,
+        "reviewer_can_resolve": CONFIG.roles.reviewer.resolve,
         "events": history,
         "pending": pending,
         "cases": CASES,

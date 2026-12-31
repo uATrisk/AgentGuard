@@ -1281,12 +1281,6 @@ nav em {
     margin-bottom: 0;
     min-height: 45px;
   }
-  .history .togglefeed {
-    position: absolute;
-    left: 110px;
-    top: 6px;
-    gap: 20px;
-  }
   .togglefeed button {
     padding: 6px 0 11px;
   }

@@ -45,8 +45,17 @@ export function Journal({
   inspect: (e: Item) => void;
   audit: boolean;
 }) {
+  // Keep the complete timeline on Audit. On Cases, present the paired
+  // decision once and retain the exact-reference link in event details.
+  const resolved = new Map(
+    events
+      .filter((e) => ["approved", "rejected", "expired"].includes(e.outcome))
+      .map((e) => [e.request_id, e]),
+  );
   const groups: Item[][] = [];
   for (const e of events) {
+    if (!audit && e.outcome === "review" && resolved.has(e.request_id))
+      continue;
     const group = groups.at(-1),
       last = group?.[0];
     if (
@@ -70,8 +79,16 @@ export function Journal({
         const newDay = !prev || day(prev.at) !== day(e.at);
         const when = audit ? clock(e.at) : clock(e.at).slice(0, 5);
         const name = actorName(e);
+        const request =
+          !audit &&
+          resolved.has(e.request_id) &&
+          events.find(
+            (row) =>
+              row.request_id === e.request_id && row.outcome === "review",
+          );
         const decision = (
           <>
+            {request && <>{actorName(request)} requested escalation. </>}
             <b>{name}</b>{" "}
             <span className={"verb " + e.outcome}>{describe(e)}</span>
           </>

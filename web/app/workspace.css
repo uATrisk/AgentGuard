@@ -300,3 +300,126 @@
     scroll-margin-bottom: 90px;
   }
 }
+.workspace .approvals .row,
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding: 21px 0;
+}
+.workspace .approvals .row > div:first-child,
+.chain > div {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.workspace .approvals .row h3 {
+  font-size: 19px;
+  font-weight: 510;
+  margin: 3px 0;
+}
+.workspace .approvals .row p,
+.chain p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.approvals code,
+.workspace .approvals time,
+.decisionbar time {
+  color: var(--accent);
+  font-size: 13px;
+}
+.workspace .approvals .row .actions {
+  margin: 0;
+}
+.chain {
+  padding: 0 0 22px;
+  margin-bottom: 26px;
+}
+.policy table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 15px;
+  margin: 18px 0 24px;
+}
+.policy td,
+.policy th {
+  border-block: 1px solid var(--line);
+  padding: 19px 5px;
+  text-align: center;
+  font-weight: 450;
+}
+.policy th:first-child {
+  width: 32%;
+  text-align: left;
+  padding-left: 0;
+}
+.policy thead th {
+  text-transform: capitalize;
+  color: var(--muted);
+}
+.policy .deny {
+  color: var(--muted);
+}
+.policy .review {
+  color: var(--accent);
+}
+.progress,
+[aria-busy="true"] {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 18px #6a45ff61;
+}
+.progress {
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.workspace dialog > code {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.workspace .approvals .row {
+  justify-content: space-between;
+}
+@media (max-width: 580px) {
+  .policy table {
+    font-size: clamp(11px, 3.4vw, 14px);
+  }
+  .policy th:first-child {
+    width: 29%;
+  }
+  .policy th,
+  .policy td {
+    padding: 14px 1px;
+  }
+  .workspace .approvals .row time {
+    display: block;
+    width: 100%;
+    text-align: left;
+  }
+  .workspace .approvals .row .actions {
+    justify-content: start;
+  }
+  .workspace .approvals .row .actions button {
+    flex: 1;
+  }
+  .workspace dialog .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .workspace dialog .actions button {
+    white-space: normal;
+  }
+  .workspace .chain button {
+    min-height: 44px;
+  }
+  .workspace .detail-panel dl div {
+    flex-wrap: wrap;
+  }
+  .workspace .detail-panel dd {
+    text-align: left;
+  }
+}

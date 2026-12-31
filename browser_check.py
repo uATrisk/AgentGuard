@@ -19,6 +19,8 @@ import runtime
 
 def check(page, base, docs_dir=None):
     page.set_default_timeout(5000)
+    if docs_dir:
+        page.emulate_media(reduced_motion="reduce")
     page.goto(base)
     page.evaluate("document.fonts.ready")
 
@@ -87,6 +89,10 @@ def check(page, base, docs_dir=None):
     for width in [820, 1024, 1360]:
         page.set_viewport_size({"width": width, "height": 860})
         assert_no_horizontal_overflow("index-" + str(width))
+        assert page.evaluate("""document.querySelector('.togglefeed').getBoundingClientRect().top >=
+            document.querySelector('.history h2').getBoundingClientRect().bottom"""), (
+            "History filters overlap the heading"
+        )
     if docs_dir and not page.locator(".reply").count():
         page.screenshot(path=str(Path(docs_dir) / "empty.png"), full_page=True)
     run_tool("case.escalate", "AG-104")
@@ -116,6 +122,8 @@ def check(page, base, docs_dir=None):
     assert_no_horizontal_overflow("operator-mobile")
     page.get_by_role("button", name="Switch case").click()
     expect(page.get_by_role("dialog")).to_be_visible()
+    if docs_dir:
+        page.screenshot(path=str(Path(docs_dir) / "picker.png"))
     page.get_by_role("dialog").get_by_role("button", name="Delivery dispute").click()
     expect(page.get_by_role("dialog")).to_be_hidden()
     page.get_by_role("button", name="Case tools").click()
@@ -176,6 +184,13 @@ def check(page, base, docs_dir=None):
     page.get_by_role("button", name="View approvals").click()
     expect(page.get_by_role("heading", name="Approvals")).to_be_visible()
 
+    expect(page.locator(".approvals time").first).to_contain_text("left")
+    expect(page.locator(".approvals .row").first).to_contain_text(
+        "requires a separate reviewer"
+    )
+    for width in [390, 820, 1360]:
+        page.set_viewport_size({"width": width, "height": 860})
+        assert_no_horizontal_overflow(f"approvals-{width}")
     posts = []
     page.on(
         "request",
@@ -239,6 +254,14 @@ def check(page, base, docs_dir=None):
 
     # 7. Exact-reference correlation on Audit trail
     page.get_by_role("button", name="Audit trail").click()
+    expect(page.locator(".chain")).to_contain_text("Not checked")
+    page.get_by_role("button", name="Verify chain").click()
+    expect(page.locator(".chain")).to_contain_text("Chain intact")
+    for width in [390, 820, 1360]:
+        page.set_viewport_size({"width": width, "height": 860})
+        assert_no_horizontal_overflow(f"audit-{width}")
+    if docs_dir:
+        page.screenshot(path=str(Path(docs_dir) / "audit.png"), full_page=True)
     approved_row = page.locator(".row-btn", has_text="approved").first
     approved_row.click()
     expect(page.locator(".detail-panel")).to_contain_text("Pre-insert handler time")
@@ -277,6 +300,12 @@ def check(page, base, docs_dir=None):
     page.get_by_role("button", name="Close event details").click()
     page.get_by_role("button", name="Policy").click()
     assert_no_horizontal_overflow("policy-mobile")
+    expect(page.get_by_role("table")).to_contain_text("Review")
+    for width in [820, 1360, 390]:
+        page.set_viewport_size({"width": width, "height": 850})
+        assert_no_horizontal_overflow(f"policy-{width}")
+    if docs_dir:
+        page.screenshot(path=str(Path(docs_dir) / "policy-mobile.png"), full_page=True)
 
     # 10. Clean sign-out
     page.get_by_role("button", name="Open menu").click()

@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from conftest import call, state
+from conftest import auth, call, state
 
 import gateway
 from audit import verify
@@ -50,3 +50,22 @@ def test_legacy_upgrade(api):
         )
         db.execute((gateway.ROOT / "schema.sql").read_text())
         assert verify(db) == (True, 1)
+
+
+def test_reviewer_verification_reports_actual_chain(api):
+    url = "/api/audit/verify"
+    assert api.get(url).status_code == 401
+    for actor in ("atlas", "nova"):
+        assert api.get(url, headers=auth(actor)).status_code == 403
+    call(api, tool="case.read")
+    result = api.get(url, headers=auth("rhea")).json()
+    assert result["valid"] is True and result["count"] == 1 and result["checked_at"]
+    with gateway.db() as db:
+        db.execute("DELETE FROM events")
+    assert api.get(url, headers=auth("rhea")).json()["valid"] is False
+
+
+def test_policy_matrix_matches_runtime(api):
+    data = state(api, "atlas")
+    assert data["grants"] == gateway.ROLES
+    assert data["reviewer_can_resolve"] == gateway.CONFIG.roles.reviewer.resolve
