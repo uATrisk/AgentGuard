@@ -8,6 +8,8 @@ An AI assistant handling disputes may follow an instruction buried in a case not
 
 The free static Space simulates a ten-minute guest session in one browser tab. Try an escalation as Atlas, request review as Nova, then approve as Rhea and verify the trail. Reloading clears the session. The simulation uses fixed examples and a browser-side chain. It cannot demonstrate server authentication, concurrency or model inference.
 
+![AgentGuard landing page](docs/landing-1360.png)
+
 ### Architecture
 
 ```mermaid
@@ -37,11 +39,20 @@ The local demo models role separation on one trusted host. It has no production 
 
 For the server-backed version of the guided demo, run `./demo.sh setup`, then `.venv/bin/uvicorn public_demo:app --host 127.0.0.1 --port 7860 --workers 1 --no-access-log`. Open [the local case lab](http://127.0.0.1:7860). Each random guest token selects a private PostgreSQL schema. Tokens expire after ten minutes. A cleanup task runs every 15 seconds and removes expired workspaces. Use a disposable database. A hard crash can leave schemas behind. The lab caps concurrent sessions at 24 and permits only preset actions. One visitor can simulate all three roles.
 
-To reproduce the static Space, run `.venv/bin/python build_space.py /tmp/agentguard-static` with a new output directory. Only the generated HTML, JavaScript and Space metadata are published.
+To reproduce the static Space, run `.venv/bin/python build_space.py /tmp/agentguard-static` with a new output directory. The export includes the static page, scripts, local images, fonts, licenses and Space metadata.
 
-![Reviewer workspace with three synthetic requests](docs/queue.png)
+### Console walkthrough
 
-[Sign-in](docs/login.png) · [Case index](docs/empty.png) · [Duplicate charge](docs/duplicate.png) · [Delivery dispute](docs/delivery.png) · [Operator](docs/operator.png) · [Resolved case](docs/overview.png) · [Approvals](docs/approvals.png) · [Mobile](docs/mobile.png)
+![Operator workspace](docs/operator.png)
+
+| View | Screenshots |
+| --- | --- |
+| Landing | [Phone](docs/landing-390.png) · [Tablet](docs/landing-820.png) |
+| Sign-in | [Desktop](docs/login.png) · [Phone](docs/signin-mobile.png) |
+| Cases | [Index](docs/empty.png) · [Switch case](docs/picker.png) · [Duplicate charge](docs/duplicate.png) · [Delivery dispute](docs/delivery.png) |
+| Review | [Queue](docs/queue.png) · [Approvals](docs/approvals.png) · [Resolved case](docs/overview.png) · [Phone](docs/mobile.png) |
+| History | [Activity](docs/activity.png) · [Audit trail](docs/audit.png) · [Policy](docs/policy-mobile.png) |
+| Public simulation | [Phone](docs/demo-390.png) · [Tablet](docs/demo-820.png) · [Desktop](docs/demo-1360.png) |
 
 ### Run with Docker
 
@@ -52,7 +63,7 @@ Start Docker with Compose v2 and have Bash and OpenSSL on the host. Keep port 87
 ./key.sh --docker nova
 ```
 
-Open [the console](http://127.0.0.1:8765) and paste the key into **Access key**. On macOS the helper copies it to the clipboard. Without `pbcopy` it prints the key in your terminal. Keep it private. Use `./key.sh --docker rhea` for the reviewer or `./key.sh --docker atlas` for the reader. The helper reads only the selected credential from the running gateway. The native demo uses separate keys.
+Open [the console](http://127.0.0.1:8765) and choose **Sign in**. Paste the key into **Access key**. On macOS the helper copies it to the clipboard. Without `pbcopy` it prints the key in your terminal. Keep it private. Use `./key.sh --docker rhea` for the reviewer or `./key.sh --docker atlas` for the reader. The helper reads only the selected credential from the running gateway. The native demo uses separate keys.
 
 Use `./containers.sh ps` to check readiness and `./containers.sh down` to stop. The database and identities persist in Docker volumes. Keep the generated `.local/db.password` private and in place for restarts. Use the wrapper for Compose commands so it loads that password.
 
@@ -64,7 +75,7 @@ Install uv, Node 24 with npm and PostgreSQL 16 command-line tools on PATH. The p
 ./demo.sh
 ```
 
-Open [the console](http://127.0.0.1:8765). Run the following in a second terminal from this folder. On macOS, the command copies the operator key to your clipboard. Paste it into Access key. Keep all keys private.
+Open [the console](http://127.0.0.1:8765). Run the following in a second terminal from this folder. On macOS, the command copies the operator key to your clipboard. Choose **Sign in** and paste it into **Access key**. Keep all keys private.
 
 ```sh
 ./key.sh nova
@@ -113,9 +124,11 @@ The default CLI uses a scripted read. With an existing local Ollama model suppor
 
 ### Visual assets
 
-The sign-in page features [Soham Banerjee’s photograph of a misty forest](https://unsplash.com/photos/y-kS36V97xY), used under the [Unsplash License](https://unsplash.com/license). The case index uses three original alpine illustrations, with one landscape per synthetic dispute. The images and both typefaces, Hanken Grotesk and Source Serif 4, are bundled locally.
+The console and simulation serve the eclipse and dawn artwork locally. Geist sets the interface text, Geist Mono distinguishes references and hashes, and Michroma appears in the wordmark.
 
-Choose **All cases** or the open case under Activity. **Full audit** carries your selection into the audit trail. The overview groups consecutive escalation requests from the same actor for distinct cases within a minute. Each linked case opens its own event. The audit trail lists every visible event separately, with timestamps to the second.
+On phones, use **Switch case** to open the case picker. The underline marks the current tab. **Full audit** carries the history selection into the audit trail.
+
+In the local console, reviewers can select **Verify chain** to check the PostgreSQL audit log, including events outside the current filter. The result reflects the log at check time. The public simulation checks only the current browser session.
 
 ### Scope
 
