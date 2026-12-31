@@ -6,7 +6,20 @@ A local security gateway for tools used by agents. A synthetic dispute assistant
 
 [Sign-in](docs/login.png) · [Case index](docs/empty.png) · [Duplicate charge](docs/duplicate.png) · [Delivery dispute](docs/delivery.png) · [Operator](docs/operator.png) · [Resolved case](docs/overview.png) · [Approvals](docs/approvals.png) · [Mobile](docs/mobile.png)
 
-### Run on a Mac
+### Run with Docker
+
+Start Docker with Compose v2 and have Bash and OpenSSL on the host. Keep port 8765 free. From the project root, run
+
+```sh
+./containers.sh up --build --wait
+./key.sh --docker nova
+```
+
+Open [the console](http://127.0.0.1:8765) and paste the key into **Access key**. On macOS the helper copies it to the clipboard. Without `pbcopy` it prints the key in your terminal. Keep it private. Use `./key.sh --docker rhea` for the reviewer or `./key.sh --docker atlas` for the reader. The helper reads only the selected credential from the running gateway. The native demo uses separate keys.
+
+Use `./containers.sh ps` to check readiness and `./containers.sh down` to stop. The database and identities persist in Docker volumes. Keep the generated `.local/db.password` private and in place for restarts. Use the wrapper for Compose commands so it loads that password.
+
+### Run on a Mac without Docker
 
 Install uv, Node 24 with npm and PostgreSQL 16 command-line tools on PATH. The project uses a private database cluster in this directory, so a system PostgreSQL service is unnecessary. Use a short folder path for the Unix socket. Run as a regular user.
 
@@ -23,7 +36,8 @@ Open [the console](http://127.0.0.1:8765). Run the following in a second termina
 1. Choose a dispute in the case index or the mobile case picker. Select **Redact note** and run the sample. Notice the synthetic-only warning and look for `[EMAIL]` and `[CARD]`.
 2. Select **Escalate case** on an open case. Observe the pending request.
 3. Sign out. Run `./key.sh rhea`, sign in, open **Approvals**, click **Approve** and confirm inside the dialog. The case changes state. Open **Audit trail**, select the approved event row and select **Filter exact reference** to link both events.
-4. Sign in with `./key.sh atlas`. Attempt an escalation and observe the denial.
+4. Return as Nova and open **Audit trail**. You can see your own requests and their approved, rejected or expired outcomes. Filter by exact reference to link the events within the latest 100 visible entries. Other operators’ requests stay private, even on the same case. Case status is shared. Pending requests expire after ten minutes and the next console refresh records the timeout.
+5. Sign in with `./key.sh atlas`. Attempt an escalation and observe the denial.
 
 Use synthetic data only. State survives restarts and there is no hidden reset endpoint. For repeatable runs against fresh temporary schemas, use `./verify.sh` or `browser_check.py`. Ctrl+C stops the API. Run `pg_ctl -D "$PWD/.local/pg" -m fast -w stop` to stop the private database. Run `./demo.sh build` after UI changes, with the previous API stopped.
 

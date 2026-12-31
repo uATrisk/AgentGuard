@@ -192,6 +192,9 @@ function Brand() {
   );
 }
 function Instructions() {
+  const command = process.env.NEXT_PUBLIC_DOCKER === "1"
+    ? "./key.sh --docker "
+    : "./key.sh ";
   const [copied, copy] = useState(""),
     [error, warn] = useState(false);
   return (
@@ -206,7 +209,7 @@ function Instructions() {
           key={a}
           onClick={async () => {
             try {
-              await navigator.clipboard.writeText("./key.sh " + a);
+              await navigator.clipboard.writeText(command + a);
               copy(a);
               warn(false);
               setTimeout(() => copy(""), 1800);
@@ -217,7 +220,7 @@ function Instructions() {
           title="Copy command"
         >
           <span>{["Operator", "Reader", "Reviewer"][i]}</span>
-          <code>./key.sh {a}</code>
+          <code>{command + a}</code>
           {copied === a ? <Check /> : <Copy />}
         </button>
       ))}

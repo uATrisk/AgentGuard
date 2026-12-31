@@ -256,6 +256,18 @@ def check(page, base, docs_dir=None):
     page.get_by_role("button", name="Sign out").click()
     expect(page.get_by_label("Access key")).to_be_visible()
 
+    # 11. The operator can correlate decisions without seeing reader activity.
+    page.set_viewport_size({"width": 1360, "height": 860})
+    login("nova")
+    page.get_by_role("button", name="Audit trail").click()
+    expect(page.locator(".row-btn", has_text="rejected escalation").first).to_be_visible()
+    expect(page.locator(".row-btn", has_text="Atlas")).to_have_count(0)
+    page.locator(".row-btn", has_text="approved escalation").first.click()
+    page.get_by_role("button", name="Filter exact reference").click()
+    expect(page.locator(".ref-bar")).to_contain_text("2 visible")
+    page.get_by_role("button", name="Sign out").click()
+    expect(page.get_by_label("Access key")).to_be_visible()
+
     print(
         "Browser flow passed: deny, details, warning, redact, cancel/escape, 409 conflict, reject, confirm approve, correlate, mobile"
     )

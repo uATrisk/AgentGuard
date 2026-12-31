@@ -20,6 +20,11 @@ services:
       - identities:/data
     environment:
       AG_DATABASE_URL: postgresql://guard:${AG_DB_PASSWORD}@db:5432/agentguard
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
     depends_on:
       db:
         condition: service_healthy

@@ -1,3 +1,4 @@
+import secrets
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -97,3 +98,34 @@ def test_rollback(api):
         c.execute("ALTER TABLE events ADD CHECK(outcome<>'approved')")
     assert resolve(api, rid).status_code == 503
     assert state(api)["pending"] and not state(api)["escalated"]
+
+
+@pytest.mark.parametrize("outcome", ["approved", "rejected", "expired"])
+def test_operator_sees_only_own_review_results(api, monkeypatch, outcome):
+    monkeypatch.setattr(gateway, "PRINCIPALS", {**gateway.PRINCIPALS, "other": "operator"})
+    token = secrets.token_urlsafe(32)
+    monkeypatch.setitem(gateway.app.state.keys, "other", token)
+    # Same case, distinct requests. A case-level filter would leak the first.
+    other = api.post(
+        "/api/calls",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"tool": "case.escalate", "case_id": "AG-104"},
+    ).json()["request_id"]
+    assert resolve(api, other, "reject").status_code == 200
+    call(api, "atlas", "case.read")
+    rid = call(api)["request_id"]
+    if outcome == "expired":
+        with gateway.db() as c:
+            c.execute("UPDATE reviews SET expires=now() WHERE id=%s", (rid,))
+    else:
+        choice = "approve" if outcome == "approved" else "reject"
+        assert resolve(api, rid, choice).status_code == 200
+
+    console = state(api, "nova")
+    assert not console["pending"]
+    assert [(e["request_id"], e["outcome"]) for e in console["events"]] == [
+        (rid, outcome), (rid, "review")
+    ]
+    assert console["events"][0]["actor"] == ("system" if outcome == "expired" else "rhea")
+    assert [e["tool"] for e in state(api, "atlas")["events"]] == ["case.read"]
+    assert len(state(api)["events"]) == 5

@@ -194,10 +194,20 @@ def console(actor: str = Depends(identity)):
     role = PRINCIPALS[actor]
     scope = () if role == "reviewer" else (actor,)
     condition = "" if not scope else " WHERE actor=%s"
+    history_params = scope
+    if role == "operator":
+        # Resolution events belong to the reviewer or system. Match the
+        # exact request, since different operators can reuse the same case.
+        condition += """ OR (
+            tool='case.escalate' AND outcome IN ('approved','rejected','expired')
+            AND EXISTS (SELECT 1 FROM reviews r
+                        WHERE r.id=events.request_id AND r.actor=%s)
+        )"""
+        history_params = (actor, actor)
     with db() as c:
         expire(c)
         history = c.execute(
-            "SELECT * FROM events" + condition + " ORDER BY seq DESC LIMIT 100", scope
+            "SELECT * FROM events" + condition + " ORDER BY seq DESC LIMIT 100", history_params
         ).fetchall()
         pending = c.execute(
             "SELECT * FROM reviews WHERE status='pending'"
