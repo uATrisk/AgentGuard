@@ -1,0 +1,32 @@
+name: Verify
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.12.17"
+          python-version: "3.12"
+      # verify.sh starts its own private cluster and uses Chrome by default.
+      - name: Locate PostgreSQL server tools
+        run: echo "$(pg_config --bindir)" >> "$GITHUB_PATH"
+      - name: Test runner prerequisites
+        run: |
+          test -x ./verify.sh
+          initdb --version
+          pg_ctl --version
+          google-chrome --version
+      - name: Run full verification
+        run: ./verify.sh

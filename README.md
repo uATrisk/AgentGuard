@@ -1,5 +1,7 @@
 # AgentGuard
 
+[![Verify](https://github.com/uATrisk/AgentGuard/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/uATrisk/AgentGuard/actions/workflows/check.yml)
+
 A local security gateway for tools used by agents. A synthetic dispute assistant can read a case, preview a masked note or request escalation. Only a separate reviewer credential can approve an escalation. A PostgreSQL transaction ties the decision to its audit event.
 
 ![Reviewer workspace with three synthetic requests](docs/queue.png)
@@ -42,6 +44,8 @@ Open [the console](http://127.0.0.1:8765). Run the following in a second termina
 Use synthetic data only. State survives restarts and there is no hidden reset endpoint. For repeatable runs against fresh temporary schemas, use `./verify.sh` or `browser_check.py`. Ctrl+C stops the API. Run `pg_ctl -D "$PWD/.local/pg" -m fast -w stop` to stop the private database. Run `./demo.sh build` after UI changes, with the previous API stopped.
 
 ### Verify
+
+GitHub Actions runs `./verify.sh` on every push and pull request. The badge shows the latest status on `main`.
 
 Run the full isolated verification script (setup, lint, pytest, web build, strict typecheck, Playwright, isolated MCP stdio, isolated scripted CLI, and both redaction evaluations):
 
