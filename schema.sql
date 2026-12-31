@@ -69,3 +69,9 @@ BEGIN
 END $$;
 CREATE OR REPLACE TRIGGER audit_append BEFORE INSERT ON events
  FOR EACH ROW EXECUTE FUNCTION chain_event();
+
+CREATE TABLE IF NOT EXISTS quotas (
+ actor text PRIMARY KEY,
+ started timestamptz NOT NULL,
+ used integer NOT NULL CHECK (used > 0)
+);

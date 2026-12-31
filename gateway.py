@@ -14,6 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from policy import CASES, ROLES, VERSION, Call, decide, redact
 from runtime import DSN, PRINCIPALS, ROOT, keys
+from settings import CONFIG
 
 
 def db():
@@ -54,9 +55,39 @@ async def offline(request, exc):
     return JSONResponse({"detail": "Database unavailable"}, 503)
 
 
+def check_quota(actor):
+    # Commit the authenticated attempt independently of the tool transaction.
+    with db() as c:
+        row = c.execute(
+            """
+            INSERT INTO quotas(actor,started,used) VALUES (%s,clock_timestamp(),1)
+            ON CONFLICT (actor) DO UPDATE SET
+              started=CASE WHEN excluded.started >= quotas.started + interval '60 seconds'
+                           THEN excluded.started ELSE quotas.started END,
+              used=CASE WHEN excluded.started >= quotas.started + interval '60 seconds'
+                        THEN 1 ELSE quotas.used+1 END
+            WHERE quotas.used < %s OR excluded.started >= quotas.started + interval '60 seconds'
+            RETURNING used
+        """,
+            (actor, CONFIG.requests_per_minute),
+        ).fetchone()
+        if not row:
+            wait = c.execute(
+                """
+                SELECT greatest(1,ceil(extract(epoch FROM started+interval '60 seconds'-clock_timestamp())))::int AS seconds
+                FROM quotas WHERE actor=%s
+            """,
+                (actor,),
+            ).fetchone()
+            raise HTTPException(
+                429, "Rate limit reached", headers={"Retry-After": str(wait["seconds"])}
+            )
+
+
 def identity(authorization: str = Header(default="")):
     for actor, key in app.state.keys.items():
         if secrets.compare_digest(authorization.encode(), ("Bearer " + key).encode()):
+            check_quota(actor)
             return actor
     raise HTTPException(401, "Invalid access key")
 
@@ -156,7 +187,7 @@ def resolve(
     rid: uuid.UUID, choice: Literal["approve", "reject"], actor: str = Depends(identity)
 ):
     start = time.perf_counter_ns()
-    if PRINCIPALS[actor] != "reviewer":
+    if PRINCIPALS[actor] != "reviewer" or not CONFIG.roles.reviewer.resolve:
         raise HTTPException(403, "Reviewer required")
     with db() as c:
         expire(c)
@@ -211,7 +242,9 @@ def console(actor: str = Depends(identity)):
         expire(c)
         history = c.execute(
             "SELECT seq,at,actor,tool,case_id,outcome,reason,tags,request_id,elapsed_us FROM events"
-            + condition + " ORDER BY chain_pos DESC LIMIT 100", history_params
+            + condition
+            + " ORDER BY chain_pos DESC LIMIT 100",
+            history_params,
         ).fetchall()
         pending = c.execute(
             "SELECT * FROM reviews WHERE status='pending'"

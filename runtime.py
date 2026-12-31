@@ -6,6 +6,8 @@ import secrets
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
+from settings import CONFIG
+
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.getenv("AG_DATA", ROOT / ".local")).resolve()
 KEYFILE = DATA / "keys.json"
@@ -14,7 +16,7 @@ DSN = (
     or f"postgresql:///{'postgres'}?host={quote(str(DATA), safe='')}"
 )
 BASE = os.getenv("AG_URL", "http://127.0.0.1:8765")
-PRINCIPALS = {"atlas": "reader", "nova": "operator", "rhea": "reviewer"}
+PRINCIPALS = CONFIG.principals.model_dump()
 
 
 def loopback_base(value: str | None = None) -> str:

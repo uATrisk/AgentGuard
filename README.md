@@ -112,3 +112,9 @@ After starting the gateway, run `.venv/bin/python audit.py` or `./containers.sh 
 PostgreSQL assigns chain positions under a row lock. Each SHA-256 digest covers the prior digest and event fields. The event and checkpoint commit together. Verification checks continuity, content, count and final digest in one snapshot. The first upgrade locks the events table and trusts existing rows in sequence order. Back up large databases before migrating.
 
 The head lives in the same database. It detects edits and deletions, including tail removal with an intact head. A privileged writer can rewrite the chain and head together, replace the verifier or restore an older snapshot. There is no independent signed checkpoint.
+
+### Policy and quotas
+
+`policy.toml` supplies identities, grants, version and the per-user request budget. Unknown fields and unsafe grants fail startup. Missing permissions deny by default. Increment the version for policy changes and restart the gateway. A pending review must match the current version and still be permitted at resolution.
+
+The default budget is 120 authenticated requests per user per 60-second window, including console refreshes. PostgreSQL shares counts across workers. HTTP 429 includes Retry-After in seconds. This does not limit anonymous traffic or replace edge protection.

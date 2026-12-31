@@ -3,6 +3,8 @@
 !gateway.py
 !audit.py
 !policy.py
+!policy.toml
+!settings.py
 !schema.sql
 !pyproject.toml
 !uv.lock

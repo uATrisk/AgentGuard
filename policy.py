@@ -5,21 +5,15 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-VERSION = "1"
+from settings import CONFIG
+
+VERSION = CONFIG.version
 CASES = {
     "AG-104": "Payment review",
     "AG-205": "Duplicate charge",
     "AG-307": "Delivery dispute",
 }
-ROLES = {
-    "reader": {"case.read": "allow"},
-    "operator": {
-        "case.read": "allow",
-        "note.preview": "allow",
-        "case.escalate": "review",
-    },
-    "reviewer": {},
-}
+ROLES = CONFIG.permissions()
 PATTERNS = [
     ("TOKEN", re.compile(r"(?i)\bBearer[ \t]+[a-z0-9._~+/=-]{8,}")),
     ("EMAIL", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),

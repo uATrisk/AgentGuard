@@ -1,0 +1,18 @@
+version = "2"
+requests_per_minute = 120
+
+[principals]
+atlas = "reader"
+nova = "operator"
+rhea = "reviewer"
+
+[roles.reader]
+"case.read" = "allow"
+
+[roles.operator]
+"case.read" = "allow"
+"note.preview" = "allow"
+"case.escalate" = "review"
+
+[roles.reviewer]
+resolve = true
