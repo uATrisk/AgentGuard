@@ -13,6 +13,9 @@ echo "==> Ruff lint"
 echo "==> Pytest suite"
 .venv/bin/pytest -q
 
+echo "==> Static demo regression tests"
+node --test space/simulation.test.cjs
+
 echo "==> Web install, build, and strict typecheck"
 (cd web && npm ci && npm run build && npm run typecheck)
 

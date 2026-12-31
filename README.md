@@ -2,7 +2,42 @@
 
 [![Verify](https://github.com/uATrisk/AgentGuard/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/uATrisk/AgentGuard/actions/workflows/check.yml)
 
-A local security gateway for tools used by agents. A synthetic dispute assistant can read a case, preview a masked note or request escalation. Only a separate reviewer credential can approve an escalation. A PostgreSQL transaction ties the decision to its audit event.
+An AI assistant handling disputes may follow an instruction buried in a case note or ask for more authority than it has. AgentGuard checks each tool call on the server. A separate reviewer must approve an escalation before it changes a fictional case.
+
+**[Try the public demo](https://huggingface.co/spaces/anshtomarrr/AgentGuard)** · [Run the gateway locally](#run-on-a-mac-without-docker) · [Inspect the tests](tests/)
+
+The free static Space simulates a ten-minute guest session in one browser tab. Try an escalation as Atlas, request review as Nova, then approve as Rhea and verify the trail. Reloading clears the session. The simulation uses fixed examples and a browser-side chain. It cannot demonstrate server authentication, concurrency or model inference.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  M[Local Ollama] --> A[Validated tool choice]
+  A --> B[MCP stdio bridge]
+  B --> G[FastAPI gateway]
+  UI[Next.js console] --> G
+  G --> P[TOML grants and policy version]
+  G --> DB[(PostgreSQL quotas, reviews and chained events)]
+  R[Separate reviewer] --> G
+```
+
+The model never receives a gateway credential. The bridge has three tools and no approval route. PostgreSQL commits a resolution, its case change and the audit event together.
+
+### Measured results and limits
+
+| Check | Observed result |
+|---|---|
+| [Scripted reader checks](attack_eval.py) | 48 attempts, 48 blocked, 0 succeeded, 0 errors. No live model was evaluated. |
+| [Local HTTP sample](docs/load.json) | 100 reads, 4 workers, 9.831 ms p50, 12.383 ms p95, 402.02 requests/s, 0 errors. Short Apple M3 loopback run. |
+| [Extended masking set](docs/evaluation.md) | 24 of 26 marked substrings masked in 30 synthetic notes. Regex masking can miss sensitive text. |
+
+The local demo models role separation on one trusted host. It has no production identity provider or external audit checkpoint. See the [threat model](docs/threat-model.md).
+
+### Temporary server sessions
+
+For the server-backed version of the guided demo, run `./demo.sh setup`, then `.venv/bin/uvicorn public_demo:app --host 127.0.0.1 --port 7860 --workers 1 --no-access-log`. Open [the local case lab](http://127.0.0.1:7860). Each random guest token selects a private PostgreSQL schema. Tokens expire after ten minutes. A cleanup task runs every 15 seconds and removes expired workspaces. Use a disposable database. A hard crash can leave schemas behind. The lab caps concurrent sessions at 24 and permits only preset actions. One visitor can simulate all three roles.
+
+To reproduce the static Space, run `.venv/bin/python build_space.py /tmp/agentguard-static` with a new output directory. Only the generated HTML, JavaScript and Space metadata are published.
 
 ![Reviewer workspace with three synthetic requests](docs/queue.png)
 

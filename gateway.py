@@ -2,6 +2,7 @@ import secrets
 import time
 import uuid
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from typing import Literal
 
 import psycopg
@@ -16,9 +17,14 @@ from policy import CASES, ROLES, VERSION, Call, decide, redact
 from runtime import DSN, PRINCIPALS, ROOT, keys
 from settings import CONFIG
 
+# Only the standalone synthetic demo binds a per-session database.
+demo_database: ContextVar[str | None] = ContextVar("demo_database", default=None)
+
 
 def db():
-    return psycopg.connect(DSN, row_factory=dict_row, connect_timeout=4)
+    return psycopg.connect(
+        demo_database.get() or DSN, row_factory=dict_row, connect_timeout=4
+    )
 
 
 @asynccontextmanager
