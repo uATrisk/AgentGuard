@@ -65,6 +65,11 @@ def check(page, base, docs_dir=None):
     for width in (390, 820, 1360):
         page.set_viewport_size({"width": width, "height": 860})
         assert_no_horizontal_overflow(f"landing-{width}")
+        expect(page.locator(".brief .people h3")).to_have_count(3)
+        expect(page.locator(".evidence")).to_contain_text("24 of 26")
+        expect(page.get_by_role("link", name="Try the demo")).to_have_attribute(
+            "href", "https://huggingface.co/spaces/anshtomarrr/AgentGuard"
+        )
         if docs_dir:
             page.screenshot(
                 path=str(Path(docs_dir) / f"landing-{width}.png"), full_page=True
@@ -341,16 +346,54 @@ def check(page, base, docs_dir=None):
         page.set_viewport_size({"width": width, "height": 850})
         for actor in ("atlas", "nova", "rhea"):
             login(actor)
+            if width == 390:
+                page.get_by_role("button", name="Open menu").click()
+            page.get_by_role("button", name="Refresh", exact=True).click()
             for tab in ("Approvals", "Audit trail", "Policy", "Cases"):
                 page.locator("nav").get_by_role("button", name=tab, exact=True).click()
                 expect(page.locator("nav [aria-current]")).to_have_text(tab)
                 assert_no_horizontal_overflow(f"{actor}-{tab}-{width}")
+                if tab == "Audit trail" and actor == "rhea":
+                    page.get_by_role("button", name="Verify chain").click()
+                    expect(page.locator(".chain")).to_contain_text("Chain intact")
+                if tab == "Approvals" and actor == "rhea" and width == 390:
+                    for case, action, confirmation in [
+                        ("AG-205", "Reject", "rejection"),
+                        ("AG-307", "Approve", "approval"),
+                    ]:
+                        row = page.locator(".row", has_text=case)
+                        row.get_by_role("button", name=action, exact=True).click()
+                        page.get_by_role(
+                            "button", name="Confirm " + confirmation
+                        ).click()
+                        expect(row).to_have_count(0)
+
             if actor != "rhea":
                 if width == 390:
                     page.get_by_role("button", name="Case tools").click()
                 run_tool("case.read")
                 expect(page.locator(".reply:visible")).to_contain_text("Allowed")
                 page.keyboard.press("Escape")
+                if width == 390:
+                    for tool in ["note.preview", "case.escalate"]:
+                        if actor == "nova":
+                            page.get_by_role("button", name="Switch case").click()
+                            page.locator("dialog .case").filter(
+                                has_text="AG-205"
+                            ).click()
+                        page.get_by_role("button", name="Case tools").click()
+                        run_tool(tool)
+                        expect(page.locator(".reply")).to_contain_text(
+                            "Denied"
+                            if actor == "atlas"
+                            else ("Requested" if tool == "case.escalate" else "Allowed")
+                        )
+                    if actor == "nova":
+                        page.get_by_role("button", name="Switch case").click()
+                        page.locator("dialog .case").filter(has_text="AG-307").click()
+                        page.get_by_role("button", name="Case tools").click()
+                        run_tool("case.escalate")
+                        expect(page.locator(".reply")).to_contain_text("Requested")
             if width == 390:
                 page.get_by_role("button", name="Open menu").click()
             page.get_by_role("button", name="Sign out").click()

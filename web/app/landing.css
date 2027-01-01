@@ -182,3 +182,142 @@
     padding: 28px 0;
   }
 }
+.landing header {
+  margin-top: 18px;
+  min-height: 64px;
+  padding: 0 26px;
+  border-radius: 38px;
+  background: #10112ac9;
+  border: 1px solid #ffffff24;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 15px 40px #02010d36;
+  backdrop-filter: blur(18px);
+}
+.landing h1 span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing h1 span {
+    animation: pass 0.55s steps(12) both;
+  }
+  .landing h1 span:last-child {
+    animation: pass 0.68s 0.55s steps(16) both;
+  }
+  @supports (animation-timeline: view()) {
+    .brief section {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+.brief {
+  background:
+    radial-gradient(ellipse 65% 35% at 92% 28%, #182e716b, transparent),
+    radial-gradient(ellipse 55% 40% at 0 52%, #4d26a257, transparent), #02010d;
+  padding: 0 7vw 5vh;
+}
+.brief section {
+  width: min(1160px, 100%);
+  margin: auto;
+  padding: clamp(44px, 6vw, 92px) 0;
+  border-top: 1px solid #ffffff24;
+}
+.brief h2 {
+  font: 480 clamp(32px, 3.8vw, 56px)/1.08 Geist;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+.brief p {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.6;
+  color: #c6c6df;
+  max-width: 52ch;
+  margin-top: 20px;
+}
+.brief :is(.problem, .evidence, .stack) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+}
+.brief figure,
+.brief .people {
+  border-radius: 28px;
+  border: 1px solid #ffffff26;
+  background: linear-gradient(120deg, #7364e826, #437bfa17);
+  box-shadow: inset 0 1px #ffffff18;
+  overflow: hidden;
+}
+.brief figure {
+  display: grid;
+  align-content: center;
+  background: linear-gradient(135deg, #372268, #101946);
+}
+.brief .wave {
+  width: 100%;
+  height: 155px;
+}
+.brief figcaption {
+  font: 14px Mono;
+  margin: 12px 26px;
+}
+.brief .people {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 36px;
+}
+.brief .people div {
+  padding: clamp(22px, 3vw, 44px);
+}
+.brief .people div + div {
+  border-left: 1px solid #ffffff20;
+}
+.brief h3 {
+  font: 500 24px Geist;
+  letter-spacing: -0.035em;
+}
+.brief h3 span {
+  font: 15px Geist;
+  color: #c4b0ff;
+  margin-left: 10px;
+}
+.brief .people p {
+  font-size: 16px;
+}
+.brief a {
+  display: block;
+  color: #c4b0ff;
+  margin-top: 20px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.brief strong {
+  font-size: 25px;
+  color: #fff;
+  display: block;
+}
+.brief .stack p:first-child,
+.brief .evidence a:first-child {
+  margin-top: 0;
+}
+@media (max-width: 800px) {
+  .landing header {
+    padding: 0 18px;
+    min-height: 54px;
+  }
+  .brief :is(.problem, .evidence, .stack, .people) {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .brief .people {
+    gap: 0;
+  }
+  .brief .people div + div {
+    border-left: 0;
+    border-top: 1px solid #ffffff20;
+  }
+  .brief figure {
+    padding: 20px 0;
+  }
+}
