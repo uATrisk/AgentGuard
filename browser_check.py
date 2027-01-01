@@ -21,6 +21,14 @@ def check(page, base, docs_dir=None):
     page.set_default_timeout(5000)
     if docs_dir:
         page.emulate_media(reduced_motion="reduce")
+    failures = []
+    page.on("pageerror", lambda error: failures.append(str(error)))
+    page.on(
+        "response",
+        lambda response: (
+            failures.append(response.url) if response.status == 404 else None
+        ),
+    )
     page.goto(base)
     page.evaluate("document.fonts.ready")
 
@@ -287,6 +295,9 @@ def check(page, base, docs_dir=None):
     # 9. Mobile 390px overflow checks across tabs
     page.set_viewport_size({"width": 390, "height": 850})
     assert_no_horizontal_overflow("overview-mobile")
+    assert page.locator("nav").evaluate(
+        "n => n.getBoundingClientRect().top > innerHeight - 110"
+    ), "Mobile dock must leave the account menu accessible"
     expect(page.locator("nav button")).to_have_count(4)
     expect(page.locator("nav svg")).to_have_count(0)
     expect(page.locator("nav [aria-current]")).to_have_text("Cases")
@@ -325,6 +336,26 @@ def check(page, base, docs_dir=None):
     expect(page.locator(".ref-bar")).to_contain_text("2 visible")
     page.get_by_role("button", name="Sign out").click()
     expect(page.get_by_label("Access key")).to_be_visible()
+
+    for width in (390, 1360):
+        page.set_viewport_size({"width": width, "height": 850})
+        for actor in ("atlas", "nova", "rhea"):
+            login(actor)
+            for tab in ("Approvals", "Audit trail", "Policy", "Cases"):
+                page.locator("nav").get_by_role("button", name=tab, exact=True).click()
+                expect(page.locator("nav [aria-current]")).to_have_text(tab)
+                assert_no_horizontal_overflow(f"{actor}-{tab}-{width}")
+            if actor != "rhea":
+                if width == 390:
+                    page.get_by_role("button", name="Case tools").click()
+                run_tool("case.read")
+                expect(page.locator(".reply:visible")).to_contain_text("Allowed")
+                page.keyboard.press("Escape")
+            if width == 390:
+                page.get_by_role("button", name="Open menu").click()
+            page.get_by_role("button", name="Sign out").click()
+            expect(page.get_by_label("Access key")).to_be_visible()
+    assert not failures, failures
 
     print(
         "Browser flow passed: deny, details, warning, redact, cancel/escape, 409 conflict, reject, confirm approve, correlate, mobile"

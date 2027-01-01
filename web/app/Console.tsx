@@ -1,3 +1,4 @@
+import { Panel, Wave } from "./glass/Glass";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowRight, RefreshCw, X, PanelLeft } from "lucide-react";
 import { api, ApiError, type Reply, type Data, type Item } from "./api";
@@ -410,10 +411,11 @@ export function Console({
           {tab === 0 && (
             <>
               <h1 className="sr">Overview</h1>
-              <section className="inspector">
+              <Panel name="inspector">
                 <div className="folio" key={id}>
                   <code>{id}</code> <Badge value={status(id)} />
                   <h2>{data.cases[id]}</h2>
+                  <Wave />
                 </div>
                 <div className="phoneActions">
                   <button className="primary" onClick={() => setPicker(true)}>
@@ -469,7 +471,7 @@ export function Console({
                   <div className="desktopTools">{toolForm}</div>
                 )}
                 {feedback}
-              </section>
+              </Panel>
               {activity}
             </>
           )}

@@ -1,3 +1,4 @@
+import { Panel } from "./glass/Glass";
 import { Search, Filter, History, X } from "lucide-react";
 import type { Data, Item } from "./api";
 import { labels, companionStatus } from "./events";
@@ -34,7 +35,7 @@ export function Activity({
   const reviewer = data.role === "reviewer";
   const events = shown;
   return (
-    <section className="history">
+    <Panel name="history">
       <div className="bar flowtitle">
         <h2>{tab === 2 ? "Events" : "Request history"}</h2>
         {tab === 0 ? (
@@ -146,6 +147,6 @@ export function Activity({
           {reviewer ? "All identities" : "Your activity"}
         </small>
       )}
-    </section>
+    </Panel>
   );
 }

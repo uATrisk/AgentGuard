@@ -1,3 +1,4 @@
+import { Panel } from "./glass/Glass";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Data, PendingReview } from "./api";
 import { clock } from "./events";
@@ -29,7 +30,7 @@ export function Approvals({
   decisions: (r: PendingReview) => ReactNode;
 }) {
   return (
-    <section className="approvals">
+    <Panel name="approvals">
       <div className="flowtitle bar">
         <h2>Pending requests</h2>
         <span>{data.pending.length}</span>
@@ -56,6 +57,6 @@ export function Approvals({
             decisions(r)}
         </article>
       ))}
-    </section>
+    </Panel>
   );
 }

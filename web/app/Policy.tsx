@@ -1,10 +1,11 @@
+import { Panel } from "./glass/Glass";
 import type { Data } from "./api";
 import { tools } from "./events";
 
 export function Policy({ data }: { data: Data }) {
   const roles = Object.keys(data.grants);
   return (
-    <section className="policy">
+    <Panel name="policy">
       <div className="bar">
         <h2>Tool permissions</h2>
         <code>v{data.version}</code>
@@ -54,6 +55,6 @@ export function Policy({ data }: { data: Data }) {
         Review means a separate reviewer must decide before the case changes.
         Unlisted tools are denied by default.
       </p>
-    </section>
+    </Panel>
   );
 }
