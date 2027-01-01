@@ -39,7 +39,7 @@ The local demo models role separation on one trusted host. It has no production 
 
 For the server-backed version of the guided demo, run `./demo.sh setup`, then `.venv/bin/uvicorn public_demo:app --host 127.0.0.1 --port 7860 --workers 1 --no-access-log`. Open [the local case lab](http://127.0.0.1:7860). Each random guest token selects a private PostgreSQL schema. Tokens expire after ten minutes. A cleanup task runs every 15 seconds and removes expired workspaces. Use a disposable database. A hard crash can leave schemas behind. The lab caps concurrent sessions at 24 and permits only preset actions. One visitor can simulate all three roles.
 
-To reproduce the static Space, run `.venv/bin/python build_space.py /tmp/agentguard-static` with a new output directory. The export includes the static page, scripts, local images, fonts, licenses and Space metadata.
+To reproduce the static Space, run `npm ci --prefix web` and `.venv/bin/python build_glass.py /tmp/agentguard-static` with a new output directory. Serve the generated `out/` directory over localhost or HTTPS. The export includes the static page, scripts, local images, fonts, licenses and Space metadata.
 
 ### Console walkthrough
 

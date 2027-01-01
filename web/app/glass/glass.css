@@ -1,0 +1,676 @@
+.lab {
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+  background: #050614;
+  color: #fafaff;
+  font:
+    15px/1.48 Geist,
+    sans-serif;
+  letter-spacing: -0.012em;
+  --muted: #c5c7df;
+}
+.lab:before {
+  position: fixed;
+  content: "";
+  inset: -8%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 45% 56% at 27% 37%, #5429acaa, transparent),
+    radial-gradient(ellipse 44% 52% at 77% 53%, #164fc1a1, transparent),
+    radial-gradient(ellipse 53% 25% at 53% 95%, #42278465, transparent);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translate(4%, 6%) scale(1.06);
+  }
+}
+.lab .desk {
+  margin: auto;
+  width: min(1216px, 92%);
+  padding: 24px 0 70px;
+}
+.lab .pane,
+.lab dialog,
+.lab aside {
+  position: relative;
+  border-radius: 24px;
+  background: #171931;
+  border: 1px solid #ffffff26;
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 16px 42px #01011338;
+  transition: transform 0.3s;
+  padding: 24px;
+  min-width: 0;
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .lab .pane {
+    background: linear-gradient(135deg, #ffffff10, transparent 65%), #11132994;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+}
+.lab main .pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lab main .pane:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    250px circle at var(--spot, -300px -300px),
+    #ffffff11,
+    transparent
+  );
+}
+.lab header.pane,
+.lab .top,
+.lab .intro,
+.lab .meta,
+.lab .person,
+.lab .verdict,
+.lab ol,
+.lab .dock {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.lab header.pane {
+  border-radius: 40px;
+  padding: 8px 22px;
+  font-size: 14px;
+}
+.lab header span {
+  color: #cec6ff;
+  border-left: 1px solid #ffffff40;
+  padding-left: 16px;
+}
+.lab header time {
+  margin-left: auto;
+  color: #fff;
+}
+.lab button {
+  min-height: 44px;
+  text-decoration: none;
+  border-radius: 32px;
+  font-size: 14px;
+}
+.lab button:hover {
+  color: white;
+  background-color: #ffffff18;
+}
+.lab .intro,
+.lab .meta,
+.lab .top {
+  justify-content: space-between;
+}
+.lab .intro {
+  margin: 36px 2px 25px;
+}
+.lab h1,
+.lab h2,
+.lab h3 {
+  font-weight: 540;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.lab h1 {
+  font-size: clamp(30px, 3vw, 44px);
+  margin-bottom: 8px;
+}
+.lab h2 {
+  font-size: 26px;
+}
+.lab h3 {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.lab ol {
+  gap: 6px;
+  font-size: 14px;
+  color: #c6c4dc;
+}
+.glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  animation: shine 5s linear infinite alternate;
+}
+@keyframes shine {
+  to {
+    background-position: 100% 100%;
+  }
+}
+.lab main {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 18px;
+}
+.lab .ticket {
+  background: linear-gradient(145deg, #5b449d, #251f50 65%, #181832);
+}
+.lab .top,
+.lab .meta,
+.lab .alt {
+  font-size: 14px;
+}
+.lab .ticket .top span {
+  padding: 3px 12px;
+  border-radius: 16px;
+  background: #ffffff15;
+}
+.lab .ticket h2 {
+  margin-top: 22px;
+  font-size: 20px;
+}
+.lab .price {
+  font-size: 46px;
+  letter-spacing: -0.055em;
+  line-height: 1.13;
+}
+.lab .wave {
+  width: calc(100% + 48px);
+  height: 90px;
+  margin: 0 -24px;
+  filter: drop-shadow(0 0 10px #987aff);
+}
+.lab .meta span,
+.lab .top code {
+  color: #d4cfee;
+}
+.lab .ticket p {
+  margin: 12px 0 15px;
+}
+.lab .ticket small {
+  margin-top: auto;
+}
+.lab .dock {
+  background: #02031969;
+  padding: 4px;
+  gap: 0;
+  border-radius: 40px;
+  box-shadow: inset 0 1px 4px #0003;
+}
+.lab .dock button {
+  flex: 1;
+  isolation: isolate;
+  position: relative;
+  min-height: 39px;
+  color: #d6d1e8;
+}
+.lab .dock button[aria-pressed="true"] {
+  color: white;
+}
+.lab .dock span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#ffffff29, #ffffff13);
+  border-radius: 30px;
+  box-shadow:
+    inset 0 1px #ffffff45,
+    0 3px 6px #0002;
+  z-index: -1;
+}
+.lab .person {
+  margin: 28px 0 18px;
+}
+.lab .orb {
+  width: 62px;
+  height: 62px;
+  border-radius: 100%;
+  box-shadow:
+    inset 0 0 2px white,
+    0 6px 24px #7857ff54;
+  background:
+    radial-gradient(circle at 30% 20%, #fff, transparent 22%),
+    repeating-radial-gradient(
+      ellipse at 70% 120%,
+      transparent 0 4px,
+      #fff3 5px
+    ),
+    radial-gradient(
+      circle at 35% 30%,
+      #dfcaff,
+      #6542ce 48%,
+      #191142 72%,
+      #a482ff
+    );
+}
+.lab .o1 {
+  filter: hue-rotate(-38deg);
+}
+.lab .o2 {
+  filter: hue-rotate(44deg);
+}
+.lab .actions {
+  margin-top: auto;
+  padding-top: 22px;
+  text-align: center;
+  display: grid;
+  gap: 3px;
+}
+.lab .go {
+  background: white;
+  color: #150e31;
+  box-shadow: 0 3px 22px #9874ff46;
+  font-weight: 620;
+  min-height: 48px;
+  padding: 0 18px;
+}
+.lab .go:hover {
+  background: #e5dfff;
+  color: #18132c;
+}
+.lab .alt {
+  color: #ddd7ff;
+  padding: 0 12px;
+}
+.lab .shell {
+  flex: 1;
+  background: #050916c9;
+  border: 1px solid #ffffff21;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.lab .shell > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  padding: 11px 16px;
+  background: #ffffff0b;
+}
+.lab .shell i {
+  background: #97e7ff;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 9px #77e1ff;
+  border-radius: 50%;
+}
+.lab pre,
+.lab code {
+  font-family: Mono, monospace;
+}
+.lab pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #c4cef4;
+}
+.lab pre div + div {
+  margin-top: 12px;
+}
+.lab pre div::first-line {
+  color: #aadaff;
+}
+.lab .verdict,
+.lab .trail,
+.lab .notice {
+  margin-top: 18px;
+}
+.lab .verdict {
+  gap: 32px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.lab .verdict strong {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+.lab .verdict div:first-of-type {
+  flex: 1;
+}
+.lab .verdict div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lab .verdict code,
+.lab .entry code {
+  font-size: 13px;
+}
+.lab .red {
+  color: #ffaaa9 !important;
+}
+.lab .mint {
+  color: #80ebcb !important;
+}
+.lab .gold {
+  color: #ffda92 !important;
+}
+.lab .entry {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1.2fr 1fr 2fr;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid #ffffff1c;
+  padding: 14px 0;
+  font-size: 14px;
+}
+.lab .trail .top {
+  margin-bottom: 14px;
+}
+.lab aside {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 13px 20px;
+  pointer-events: none;
+}
+.lab dialog {
+  margin: auto;
+  color: white;
+  max-width: min(420px, 94vw);
+}
+.lab dialog p {
+  margin: 12px 0;
+}
+.lab dialog button {
+  padding: 0 16px;
+}
+.lab dialog::backdrop {
+  background: #040316aa;
+}
+@media (max-width: 1050px) {
+  .lab .intro {
+    align-items: start;
+    flex-direction: column;
+  }
+  .lab main {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lab .trace {
+    grid-column: 1/-1;
+  }
+  .lab .entry {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .lab .entry code:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 720px) {
+  .lab .desk {
+    padding: 12px 0 40px;
+  }
+  .lab .pane {
+    padding: 18px;
+    backdrop-filter: none;
+    background-color: #161731df;
+    border-radius: 20px;
+  }
+  .lab header.pane {
+    padding: 3px 13px;
+    gap: 9px;
+    font-size: 12px;
+    backdrop-filter: blur(10px);
+  }
+  .lab header span {
+    padding: 0;
+    border: 0;
+    font-size: 11px;
+  }
+  .lab header button {
+    font-size: 12px;
+  }
+  .lab .brand {
+    font-size: 13px;
+  }
+  .lab .intro {
+    margin: 24px 0 14px;
+    font-size: 14px;
+  }
+  .lab ol {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .lab li {
+    padding: 9px 7px;
+  }
+  .lab main {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .lab .ticket h2 {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+  .lab .price {
+    font-size: 34px;
+  }
+  .lab .wave {
+    position: absolute;
+    width: 46%;
+    right: 0;
+    top: 48px;
+    height: 62px;
+  }
+  .lab .meta {
+    margin-top: 12px;
+  }
+  .lab .ticket p {
+    font-size: 14px;
+    margin: 6px 0;
+  }
+  .lab .ticket small {
+    font-size: 12px;
+  }
+  .lab .person {
+    margin: 15px 0 10px;
+  }
+  .lab .orb {
+    height: 44px;
+    width: 44px;
+  }
+  .lab h2 {
+    font-size: 22px;
+  }
+  .lab .actions {
+    padding-top: 14px;
+  }
+  .lab .verdict {
+    display: grid;
+    gap: 12px;
+  }
+  .lab .entry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 16px;
+  }
+  .lab .entry code:last-child {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .lab .flow {
+    margin: 26px -8px;
+  }
+  .lab .shell {
+    min-height: 138px;
+  }
+  .lab aside {
+    bottom: 10px;
+    right: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab *,
+  .lab:before,
+  .lab *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.lab .actions {
+  justify-content: stretch;
+  grid-template-columns: 1fr;
+  width: 100%;
+}
+.lab .actions button {
+  width: 100%;
+}
+.lab .role {
+  background: linear-gradient(135deg, #c0baff24, #305aba14), #13132ead;
+  box-shadow:
+    inset 0 1px #ffffff40,
+    0 15px 45px #07062a50;
+}
+.lab .trace {
+  background: linear-gradient(145deg, #879dff25, #2d64ba14), #0f1635cf;
+}
+.lab aside {
+  top: 14px;
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  white-space: nowrap;
+  z-index: 3;
+}
+.lab .intro li {
+  font-weight: 450;
+}
+.lab .shell pre {
+  font-weight: 400;
+}
+.lab .verdict small {
+  margin-bottom: 4px;
+}
+@media (max-width: 720px) {
+  .lab .wave {
+    mask-image: linear-gradient(to right, transparent, #000 30%);
+  }
+  .lab .verdict {
+    grid-template-columns: 1fr auto;
+  }
+  .lab .verdict strong,
+  .lab .verdict div:last-child {
+    grid-column: 1/-1;
+  }
+  .lab .verdict div:first-of-type {
+    grid-row: 2;
+  }
+  .lab .verdict div:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab .trail {
+    animation: arrive linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 25%;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateY(10px);
+  }
+}
+
+.lab .chapter li {
+  padding: 0;
+  font-size: 15px;
+  color: #ded5ff;
+}
+.lab .chapter li:before {
+  content: "Next   /   ";
+  color: #b7aed8;
+  white-space: pre;
+}
+.lab .verdict {
+  display: flex;
+  gap: 8px 22px;
+  align-items: center;
+}
+.lab .verdict strong {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.lab .verdict div {
+  color: #d4d6e9;
+}
+.tone-red {
+  --tone: #ffaea4;
+}
+.tone-mint {
+  --tone: #91ebcb;
+}
+.tone-gold {
+  --tone: #ffde94;
+}
+
+.lab .trace.pane {
+  padding: 7px;
+}
+.lab .trace .shell {
+  border-radius: 18px;
+  background: linear-gradient(150deg, #161934, #070b1a 70%);
+}
+.lab .shell > div {
+  padding: 15px 20px;
+  font-size: 15px;
+}
+.lab .shell pre {
+  padding: 20px;
+  line-height: 1.85;
+  max-height: 313px;
+  overflow: auto;
+}
+.lab button.entry {
+  width: 100%;
+  border-radius: 0;
+  grid-template-columns: 2fr 1fr 1fr 100px;
+  text-align: left;
+  justify-content: stretch;
+  padding: 16px 6px;
+  color: #d9d9ed;
+  font-weight: 400;
+}
+.lab .entry time {
+  text-align: right;
+}
+.lab .entry strong {
+  color: white;
+}
+.lab .trail dialog code {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.lab .trail dialog form {
+  text-align: right;
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .lab .verdict {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lab button.entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .lab .entry span:first-of-type {
+    text-align: right;
+  }
+  .lab .intro {
+    gap: 6px;
+  }
+  .lab .chapter li {
+    font-size: 13px;
+  }
+}

@@ -19,6 +19,12 @@ node --test space/simulation.test.cjs
 echo "==> Web install, build, and strict typecheck"
 (cd web && npm ci && npm run build && npm run typecheck)
 
+echo "==> Next.js Space export and role workflows"
+preview=$(mktemp -d)
+trap 'rm -rf "$preview"' EXIT
+.venv/bin/python build_glass.py "$preview/demo"
+.venv/bin/python glass_check.py "$preview/demo/out"
+
 echo "==> Playwright browser verification"
 if [[ -n "${AG_BROWSER+x}" ]]; then
   .venv/bin/python browser_check.py
